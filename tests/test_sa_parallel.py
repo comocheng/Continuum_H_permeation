@@ -40,3 +40,15 @@ def test_parallel_indices_are_identical_to_serial():
             assert s[r][m]['floor_pawn'] == p[r][m]['floor_pawn']
             np.testing.assert_array_equal(s[r][m]['delta']['delta'], p[r][m]['delta']['delta'])
             np.testing.assert_array_equal(s[r][m]['pawn']['median'], p[r][m]['pawn']['median'])
+
+
+def test_workers_run_single_threaded_blas_and_restore_the_environment():
+    """Each worker's BLAS gets one thread (n_jobs workers already fill the CPUs), and the parent's
+    environment is as it was once the pool closes."""
+    import os
+    from calculations.sensitivity import BLAS_THREAD_VARS, _worker_pool, _worker_thread_env
+    before = {k: os.environ.get(k) for k in BLAS_THREAD_VARS}
+    with _worker_pool(2) as pool:
+        seen = pool.submit(_worker_thread_env).result()
+    assert seen == {k: '1' for k in BLAS_THREAD_VARS}
+    assert {k: os.environ.get(k) for k in BLAS_THREAD_VARS} == before

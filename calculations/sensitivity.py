@@ -1123,6 +1123,20 @@ def _reaches_workers(fn):
     return True
 
 
+#: Thread-count variables of the BLAS/OpenMP libraries numpy and scipy may link. Each worker gets
+#: one thread: n_jobs workers already fill the CPUs, and a worker whose OpenBLAS also starts a
+#: thread per core oversubscribes them. Measured on a 6-core/12-thread Mac (Guo L5 clusters,
+#: delta + PAWN, 12 workers): 338 s with OpenBLAS left alone, 33 s with one thread each, and the
+#: unpinned pool was slower than one serial worker.
+BLAS_THREAD_VARS = ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS',
+                    'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS')
+
+
+def _worker_thread_env():
+    """The BLAS/OpenMP thread variables as a worker sees them (for tests/test_sa_parallel.py)."""
+    return {k: os.environ.get(k) for k in BLAS_THREAD_VARS}
+
+
 def default_n_jobs():
     """Worker count: $PERMEATION_N_JOBS if set, else every CPU."""
     env = os.environ.get('PERMEATION_N_JOBS', '').strip()
@@ -1139,6 +1153,9 @@ class _worker_pool:
     study is pinned in the environment the workers inherit, for the pool's
     lifetime only. Workers also run quiet: no study banner, no warnings (a
     failed evaluation is still reported, through the scan's 'error' column).
+    Each worker's BLAS/OpenMP libraries get one thread (BLAS_THREAD_VARS): the
+    variables are read when a worker imports numpy, so they are set before the
+    workers start, and the parent's own numpy, already loaded, is unaffected.
     """
 
     def __init__(self, n_jobs):
@@ -1149,10 +1166,13 @@ class _worker_pool:
         from concurrent.futures import ProcessPoolExecutor
         from calculations.config.model_config import ACTIVE_STUDY_PATH
         self._saved = {k: os.environ.get(k) for k in
-                       ('PERMEATION_STUDY', 'PERMEATION_STUDY_QUIET', 'PYTHONWARNINGS')}
+                       ('PERMEATION_STUDY', 'PERMEATION_STUDY_QUIET', 'PYTHONWARNINGS',
+                        *BLAS_THREAD_VARS)}
         os.environ['PERMEATION_STUDY'] = str(ACTIVE_STUDY_PATH)
         os.environ['PERMEATION_STUDY_QUIET'] = '1'
         os.environ['PYTHONWARNINGS'] = 'ignore'
+        for k in BLAS_THREAD_VARS:
+            os.environ[k] = '1'
         self._pool = ProcessPoolExecutor(self.n_jobs,
                                          mp_context=mp.get_context('spawn'))
         return self._pool
