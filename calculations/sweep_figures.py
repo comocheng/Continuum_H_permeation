@@ -6,12 +6,12 @@ notebook figure becomes one figure per panel (``flux`` and ``phi``; ``<layer>-fl
 ``<layer>-phi`` where one notebook figure held several sweeps), each a ``figures.Panel`` with a LaTeX
 caption whose numbers come from the data; the notebook writes them with ``figures.save_panels``.
 
-On each figure the marks show the limiting step at every point (colour = the step, an open mark = a
-defect path carries most of the flux, a diamond = trap control; ``house_style.regime_mark``), and
-each limiting step is fitted within each curve: an Arrhenius fit for temperature, a power law
-otherwise, drawn as a line in the step's colour (line style per curve). The fitted exponents are on
-the plot, as the second line of each limiting step's label, written next to its points in the step's
-colour (or in a key below the plot when the labels find no free space). Several curves are
+On each figure the marks show the controlling process at every point (colour = the process whose
+whole-wall degree of rate control exceeds 0.5, an open mark = a defect path carries most of the flux;
+``house_style.regime_mark``), and each regime is fitted within each curve: an Arrhenius fit for
+temperature, a power law otherwise, drawn as a line in the process's colour (line style per curve).
+The fitted exponents are on the plot, as the second line of each regime's label, written next to its
+points in the process's colour (or in a key below the plot when the labels find no free space). Several curves are
 named at their right-hand end. Pressure figures of J carry grey reference slopes of 1 and 0.5,
 labelled; the pinhole figures a grey line for the no-pinhole limit (f -> 0) of each curve.
 
@@ -107,7 +107,7 @@ def fit(sweep_key, x_si, T, y):
 
 
 def exponent_text(sweep_key, qty, values, prefactor=None):
-    """The fitted exponent(s) of one limiting step, for the key: 'E_a = 52 kJ mol-1', 'n = 0.50',
+    """The fitted exponent(s) of one regime, for the key: 'E_a = 52 kJ mol-1', 'n = 0.50',
     'slope 0.00' (Φ_app of a pressure or thickness sweep), with a range over several curves."""
     if sweep_key == "temperature":
         text = rf"$E_a$ = {hs.value_range(values, '{:.0f}')} kJ mol$^{{-1}}$"
@@ -153,7 +153,7 @@ def _ticks(ax, sweep_key, xlog):
 
 
 def _draw(d, sweep_key, qty, phi_units, merge_word, limits=None, grow=0.0, last=True):
-    """One figure: marks by limiting step, a fit line per step and curve, curve names at the right-hand
+    """One figure: marks by controlling process, a fit line per regime and curve, curve names at the right-hand
     end, the reference slopes (pressure, J), the no-pinhole limits; each step's label, next to its
     points (or in a key below the plot), carries its fitted exponents. grow: extra room above and
     below the data, as a fraction of the y-axis, so the labels find space; last: when False and the
@@ -173,7 +173,7 @@ def _draw(d, sweep_key, qty, phi_units, merge_word, limits=None, grow=0.0, last=
                 mfc="white" if hollow else colour, mec=colour if hollow else "white",
                 mew=2.0 if hollow else 1.0, zorder=3)
 
-    # fits: one per limiting step within each curve, as the notebooks fit them
+    # fits: one per regime within each curve, as the notebooks fit them
     fits = {}                                               # regime -> [(exponent, pre-factor), ...]
     for ci, name in enumerate(names):
         s = d[d.series == name]
@@ -296,7 +296,7 @@ def _draw(d, sweep_key, qty, phi_units, merge_word, limits=None, grow=0.0, last=
         ax.set_xlim(x0, x1)
         ax.set_ylim(y0, y1)
 
-    # the key: one entry per limiting step, its fitted exponents on the second line
+    # the key: one entry per regime, its fitted exponents on the second line
     groups = {}
     for reg in order:
         short = hs.regime_short(reg).replace("\n", ", ")
@@ -330,10 +330,10 @@ def _draw(d, sweep_key, qty, phi_units, merge_word, limits=None, grow=0.0, last=
 
 
 def _marks_text(groups, sweep_key, qty):
-    """Caption words for the marks: each limiting step, its marker and its fitted exponent."""
+    """Caption words for the marks: each regime, its marker and its fitted exponent."""
     marks = []
     for (short, _), g in groups.items():
-        words = ("no single limiting step" if short == "Mixed"
+        words = ("mixed control, no process with X > 0.5" if short == "Mixed control"
                  else hs.regime_long(g["regs"][0]).replace(" (not fitted)", "").replace(": ", ", "))
         words = words[0].lower() + words[1:]
         shape = ("open " if g["hollow"] else "") + hs.MARKER_WORDS.get(g["marker"], "marks")
@@ -405,8 +405,8 @@ def _caption(level, sweep_key, qty, d, groups, phi_units, variant, alloy, P_down
     text = (f"{_quantity_words(qty, phi_units)} through {hs.level_wall(level)}{who}, against "
             f"{SWEEP_AXES[sweep_key][2]} ({n_txt}, {_range_words(d, sweep_key)}); "
             f"{_conditions(d, sweep_key, variant, level_layers(level), P_down, own)}. "
-            f"Marks show the limiting step at each point: {_marks_text(groups, sweep_key, qty)}. "
-            f"Lines are {fit_kind} within each limiting step"
+            f"Marks show the process controlling the rate at each point: {_marks_text(groups, sweep_key, qty)}. "
+            f"Lines are {fit_kind} within each regime"
             + (", one per curve (solid, dashed and dotted in the order of the curves named at their ends)" if multi
                else "") + "; their exponents are in the key.")
     if guide_series:

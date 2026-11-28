@@ -8,9 +8,9 @@ numbers come from the results (``calculations.figures.save_panels``). Each panel
 figure is its own figure.
 
 Colours (confirmed by the user on 2026-11-24):
-  limiting step  oxide diffusion vermillion, metal diffusion blue, metal surface purple, oxide surface
-                 green, mixed and undefined grey (marks only; their labels are black); marker shape and
-                 open/filled come from ``wall_labels.describe``
+  controlling    oxide diffusion vermillion, metal diffusion blue, metal surface purple, oxide surface
+  process        green, mixed control and undefined grey (marks only; their labels are black); marker
+                 shape and open/filled come from ``wall_labels.describe``
   model level    L1 black, L2a orange, L2b blue, L3 green, L4 (all variants) sky blue told apart by line
                  style and marker, L5 vermillion; a +L6 level keeps its level's hue, dashed with squares
   The two maps reuse hues (vermillion is oxide diffusion and L5), so one figure never uses both.
@@ -30,7 +30,7 @@ import matplotlib as mpl
 
 from calculations.research_style import (ANNOT_PT, COLOURS, CURVE_PT, MM, OUTLINE_PT,  # noqa: F401
                                          check_figure, use_research_style)
-from calculations.wall_labels import describe, fitted, parse
+from calculations.wall_labels import MIXED_CONTROL, NO_DOMINANT_PATH, describe, fitted, parse
 
 # --------------------------------------------------------------------------------------------------
 # Names
@@ -52,7 +52,7 @@ LEVEL_WALLS = {
     "L2a": "a perfect oxide alone (molecular H$_2$)",
     "L2b": "a perfect oxide on a perfect metal",
     "L3": "a defective oxide on a perfect metal",
-    "L4": "a defective metal (traps and grain boundaries)",
+    "L4": "a defective metal (grain boundaries)",
     "L5": "a defective oxide on a defective metal",
 }
 
@@ -67,13 +67,14 @@ def level_wall(level):
 # Colours: one meaning each, in every paper figure
 # --------------------------------------------------------------------------------------------------
 
-#: Limiting step -> colour. Used where colour means the limiting step (regime figures).
+#: Controlling process -> colour. Used where colour means the process that controls the wall's rate
+#: (regime figures); the same colours as ``wall_labels.STEP_STYLE``.
 STEP_COLOURS = {
     "oxide diffusion": COLOURS["vermilion"],
     "metal diffusion": COLOURS["blue"],
     "metal surface": COLOURS["purple"],
     "oxide surface": COLOURS["green"],
-    "mixed": COLOURS["grey_points"],          # not fitted: the marks step back
+    MIXED_CONTROL: COLOURS["grey_points"],    # not fitted: the marks step back
     "undefined": COLOURS["grey_points"],
 }
 
@@ -111,14 +112,15 @@ def level_style(level):
 
 
 # --------------------------------------------------------------------------------------------------
-# Regimes (limiting steps)
+# Regimes (the controlling process, and the dominant path)
 # --------------------------------------------------------------------------------------------------
 
-_PATH_WORDS = {"intact": "Intact oxide", "pinholes": "Pinholes", "cracks": "Cracks", "oxide GBs": "Oxide GBs"}
+_PATH_WORDS = {"intact": "Intact oxide", "pinholes": "Pinholes", "cracks": "Cracks", "oxide GBs": "Oxide GBs",
+               NO_DOMINANT_PATH: "No dominant path"}
 _STEP_WORDS = {
-    "oxide diffusion": "oxide-diffusion limited", "metal diffusion": "metal-diffusion limited",
-    "oxide surface": "oxide-surface limited", "metal surface": "metal-surface limited",
-    "mixed": "mixed", "undefined": "solve failed",
+    "oxide diffusion": "oxide-diffusion controlled", "metal diffusion": "metal-diffusion controlled",
+    "oxide surface": "oxide-surface controlled", "metal surface": "metal-surface controlled",
+    MIXED_CONTROL: "mixed control", "undefined": "solve failed",
 }
 MARKER_WORDS = {"o": "circles", "s": "squares", "X": "crosses", "x": "crosses", "P": "plus signs",
                 "D": "diamonds", "^": "triangles", "v": "triangles"}
@@ -126,19 +128,17 @@ MARKER_WORDS = {"o": "circles", "s": "squares", "X": "crosses", "x": "crosses", 
 
 def regime_mark(label):
     """(colour, marker, hollow) for a regime label from wall_labels."""
-    _, colour_old, marker, fill = describe(label)
+    _, _, marker, fill = describe(label)
     step = parse(label)[1]
     return STEP_COLOURS.get(step, COLOURS["grey_points"]), marker, fill == "hollow"
 
 
 def regime_short(label):
-    """A short label for the figure: 'Pinholes\\nmetal-surface limited', 'Oxide-diffusion limited'."""
-    path, step, detail = parse(label)
-    if step == "mixed":            # no single limiting step, whichever path dominates: one 'Mixed' group
-        return "Mixed"
+    """A short label for the figure: 'Pinholes\\nmetal-surface controlled', 'Oxide-diffusion controlled'."""
+    path, step = parse(label)
+    if step == MIXED_CONTROL:      # no controlling process, whichever path dominates: one group
+        return "Mixed control"
     words = _STEP_WORDS.get(step, step)
-    if detail == "traps":
-        words += ", trap-controlled"
     if path:
         return f"{_PATH_WORDS.get(path, path)}\n{words}"
     return words[0].upper() + words[1:]
