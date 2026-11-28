@@ -145,7 +145,8 @@ class StudyReport(L.LatexReport):
     def figures(self, folder):
         """{figure: file} of a results folder, the PDF when there is one (vector), else the PNG. A
         figure drawn one panel per file (<figure>-<panel>, calculations.figures.save_panels) maps to
-        the list of its panel files, in the order they were drawn."""
+        the list of its panel files, in the order they were drawn: the order save_panels recorded in
+        <figure>_panels.txt, else (results written before that file existed) the files' timestamps."""
         out, panels = {}, {}
         for f in self.files(folder):
             stem, ext = os.path.splitext(os.path.basename(f))
@@ -156,7 +157,14 @@ class StudyReport(L.LatexReport):
             if ext.lower() == '.pdf' or stem not in into:
                 into[stem] = f
         for fig, files in panels.items():
-            out[fig] = sorted(files.values(), key=lambda f: (os.stat(os.path.join(self.out, f)).st_mtime_ns, f))
+            listed = os.path.join(self.out, folder, f'{fig}_panels.txt')
+            if os.path.isfile(listed):
+                with open(listed) as fh:
+                    rank = {stem: i for i, stem in enumerate(fh.read().split())}
+                key = lambda stem: (rank.get(stem, len(rank)), stem)              # noqa: E731
+            else:
+                key = lambda stem: (os.stat(os.path.join(self.out, files[stem])).st_mtime_ns, stem)  # noqa: E731
+            out[fig] = [files[stem] for stem in sorted(files, key=key)]
         return out
 
     def outputs(self, name):

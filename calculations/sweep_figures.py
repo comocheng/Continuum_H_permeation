@@ -430,7 +430,8 @@ def sweep_panels(sweep_key, level, curves, phi_units, P_down, variant="op", allo
     sweep_key: 'temperature', 'pressure', 'oxide-thickness', 'metal-thickness', 'total-thickness' or
     'pinholes'; curves: ``curve(...)`` records, one per curve; variant: 'op' (one curve at the
     operating point), '3T' or '3P' (three temperatures or pressures), 'studies' (one curve per alloy);
-    alloy: the alloy's name, for the caption. Returns [] when no curve has a point."""
+    alloy: the alloy's name, for the caption. Returns [] when no curve has a point; a quantity with no
+    finite, positive value (all zero or undefined) gets no figure."""
     curves = [c for c in curves if c is not None and len(c["x_si"])]
     if not curves:
         return []
@@ -442,7 +443,8 @@ def sweep_panels(sweep_key, level, curves, phi_units, P_down, variant="op", allo
         key = "J0" if qty == "J" else "phi0"
         if sweep_key == "pinholes" and any(c.get(key) is not None for c in curves):
             limits = {c["series"]: c.get(key) for c in curves}
-        if not np.isfinite(d0[qty]).any():
+        y = d0[qty].to_numpy(dtype=float)
+        if not (np.isfinite(y) & (y > 0)).any():         # a log axis needs a positive point; _draw drops the rest
             continue
         # more room above and below until the labels fit; when they never do, the plain axes and a key
         for grow in GROW + (None,):

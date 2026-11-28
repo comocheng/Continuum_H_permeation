@@ -151,7 +151,7 @@ def test_save_panels_writes_each_panel_and_clears_what_an_earlier_run_left(tmp_p
     assert sorted(p.name for p in tmp_path.iterdir()) == [
         "L3_arrhenius-1e-7Pa-phi.pdf", "L3_arrhenius-1e-7Pa-phi.png", "L3_arrhenius-1e-7Pa-phi_caption.tex",
         "L3_arrhenius-flux.pdf", "L3_arrhenius-flux.png", "L3_arrhenius-flux_caption.tex",
-        "L3_arrhenius_3P.png", "L5_arrhenius-flux.png"]
+        "L3_arrhenius_3P.png", "L3_arrhenius_panels.txt", "L5_arrhenius-flux.png"]
     caption = (tmp_path / "L3_arrhenius-flux_caption.tex").read_text()
     assert r"\includegraphics[width=180mm]{L3_arrhenius-flux.pdf}" in caption and "600~K" in caption
     with Image.open(tmp_path / "L3_arrhenius-flux.png") as im:
@@ -353,3 +353,71 @@ def test_figure_names_are_unique_within_a_notebook(nb_path):
              ((c, l, n, nd, s) for c, l, n, nd, s in _save_sites(nb_path)) if not needed]
     duplicates = {n for n in fixed if fixed.count(n) > 1}
     assert not duplicates, f"figure names used more than once: {sorted(duplicates)}"
+
+
+@pytest.mark.parametrize("fill", [0.0, float("nan")])
+def test_sweep_with_no_positive_point_draws_nothing(fill):
+    """An all-zero or all-undefined sweep has nothing for a log axis: no figure, no error."""
+    import numpy as np
+    from calculations import sweep_figures as sf
+    x = np.logspace(0, 5, 10)
+    c = sf.curve("a", x, np.full(10, fill), np.full(10, fill), ["metal diffusion"] * 10, 873, x, 1e-6, 1e-3)
+    assert sf.sweep_panels("pressure", "L1", [c], "sieverts", 0.0) == []
+    assert not plt.get_fignums()
+
+
+def _givendata(delta):
+    import numpy as np
+    return {"metal": {"flux": {"n": 500, "log": True,
+                               "delta": {"delta": np.array(delta, float), "delta_conf": np.full(len(delta), 0.01)},
+                               "pawn": {"median": np.array([0.1, 0.5, 0.3, 0.2])}}}}
+
+
+def test_sa_bars_leave_undefined_indices_out_of_the_ranking():
+    """A NaN delta (blanked: outside [0, 1]) is not ranked: NaN would otherwise sort as the largest."""
+    from calculations.sensitivity import plot_givendata_results
+    panels = plot_givendata_results(_givendata([0.1, float("nan"), 0.3, 0.2]), "metal", "flux",
+                                    ["a", "b", "c", "d"], top_n=2, show=False)
+    delta = next(p for p in panels if p.name == "delta")
+    assert [t.get_text() for t in delta.ax.get_yticklabels()] == ["d", "c"]      # largest at the top
+    assert "1 of the 4 parameters have no defined value" in delta.caption
+    plt.close("all")
+
+
+def test_sa_bars_without_any_delta_rank_the_pawn_bars_by_pawn():
+    from calculations.sensitivity import plot_givendata_results
+    panels = plot_givendata_results(_givendata([float("nan")] * 4), "metal", "flux",
+                                    ["a", "b", "c", "d"], top_n=2, show=False)
+    assert [p.name for p in panels] == ["pawn"]          # ranked by PAWN instead
+    assert [t.get_text() for t in panels[0].ax.get_yticklabels()] == ["c", "b"]
+    assert "ranked by the PAWN median" in panels[0].caption
+    plt.close("all")
+
+
+def test_report_orders_panels_by_the_recorded_order_not_timestamps(tmp_path):
+    """save_panels records the drawing order; the report follows it even when the files' timestamps
+    say otherwise (a copy, a sync or a partial re-run changes them)."""
+    import os
+    import time
+    from types import SimpleNamespace
+    from calculations import report
+    folder = tmp_path / "effect-of-pressure-results"
+    folder.mkdir()
+    from calculations import house_style as hs
+    panels = []
+    for n in ("flux", "phi"):
+        fig, ax = hs.new_figure()
+        ax.plot([1, 2], [1, 3])
+        panels.append(Panel(n, fig, ax, f"{n}.", [1, 2], [1, 3]))
+    save_panels(panels, "L1_pressure", folder, log=lambda *_: None)
+    assert (folder / "L1_pressure_panels.txt").read_text() == "L1_pressure-flux\nL1_pressure-phi\n"
+    for k, name in enumerate(("L1_pressure-phi", "L1_pressure-flux")):     # timestamps say phi first
+        for ext in ("pdf", "png"):
+            t = time.time() - 100 + k
+            os.utime(folder / f"{name}.{ext}", (t, t))
+    rep = SimpleNamespace(out=str(tmp_path))
+    rep.files = lambda f, pattern="*": report.StudyReport.files(rep, f, pattern)
+    figs = report.StudyReport.figures(rep, folder.name)
+    assert [os.path.basename(f) for f in figs["L1_pressure"]] == ["L1_pressure-flux.pdf", "L1_pressure-phi.pdf"]
+    save_panels([], "L1_pressure", folder)                                # nothing drawn: no stale order
+    assert not (folder / "L1_pressure_panels.txt").exists()

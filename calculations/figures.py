@@ -181,11 +181,17 @@ def panel_files_pattern(base):
     return re.compile("(" + re.escape(base) + "|" + re.escape(base) + r"-.+?)(?:\.(?:png|pdf)|_caption\.tex)")
 
 
+def panel_order_file(folder, base):
+    """The file listing figure ``base``'s panel stems in drawing order, one per line (see save_panels)."""
+    return pathlib.Path(folder) / f"{base}_panels.txt"
+
+
 def save_panels(panels, name, folder=None, module="a notebook", log=print):
     """Write each panel of the figure ``name`` into ``folder`` and close it. Files an earlier run
     wrote for this figure that are not written now (the old one-file figure, panels no longer
-    drawn) are removed. Problems found by the checks are printed, never raised. Returns the PNG
-    paths, in drawing order."""
+    drawn) are removed. The drawing order is written to ``<name>_panels.txt`` (panel_order_file),
+    so a report places the panels in that order whatever the files' timestamps. Problems found by
+    the checks are printed, never raised. Returns the PNG paths, in drawing order."""
     from calculations.house_style import finish
     panels = [p for p in (panels or []) if p is not None]
     folder = pathlib.Path(folder) if folder is not None else pathlib.Path.cwd()
@@ -205,4 +211,9 @@ def save_panels(panels, name, folder=None, module="a notebook", log=print):
         written.append(pathlib.Path(files[1]))
         for problem in problems:
             log(f"  ! {base}-{p.name}: {problem}")
+    order = panel_order_file(folder, base)
+    if panels:
+        order.write_text("".join(f"{base}-{p.name}\n" for p in panels))
+    elif order.exists():
+        order.unlink()
     return written

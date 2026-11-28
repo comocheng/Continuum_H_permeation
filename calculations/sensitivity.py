@@ -1941,6 +1941,10 @@ def plot_givendata_results(results, regime, output_metric, param_names, top_n=15
 
     Returns a list of calculations.figures.Panel: 'delta' and 'pawn' (whichever were computed);
     an empty list for a skipped regime. temperature: the scan temperature, for the captions.
+
+    An undefined index (NaN: not computed, or a delta outside [0, 1], which
+    givendata_sensitivity_by_regime blanks) is not a zero: it is left out of the ranking and the
+    bars, and the caption says how many were. A panel with no defined value is not drawn.
     """
     from calculations import house_style as hs
     from calculations.figures import Panel
@@ -1952,8 +1956,11 @@ def plot_givendata_results(results, regime, output_metric, param_names, top_n=15
     pawn_med = np.asarray(entry['pawn']['median'], dtype=float) if 'pawn' in entry else None
     delta = np.asarray(entry['delta']['delta'], dtype=float) if 'delta' in entry else None
     delta_conf = np.asarray(entry['delta']['delta_conf'], dtype=float) if 'delta' in entry else None
-    order = np.argsort(delta if delta is not None else pawn_med)[::-1][:top_n]
-    rows = order[::-1]                                   # the largest at the top
+    rank, by = (delta, r"$\delta$") if delta is not None else (pawn_med, "the PAWN median")
+    if pawn_med is not None and not np.isfinite(rank).any():
+        rank, by = pawn_med, r"the PAWN median ($\delta$ is undefined for every parameter)"
+    defined = np.flatnonzero(np.isfinite(rank))         # NaN would sort as the largest
+    order = defined[np.argsort(rank[defined])[::-1]][:top_n]
     colour = _regime_colour(regime)
     quantity = (rf"$\log_{{10}}$ of the {METRIC_WORDS.get(output_metric, output_metric)}" if entry.get('log')
                 else f"the {METRIC_WORDS.get(output_metric, output_metric)}")
@@ -1966,12 +1973,17 @@ def plot_givendata_results(results, regime, output_metric, param_names, top_n=15
             ('pawn', pawn_med, None, "PAWN median", "PAWN median (Kolmogorov--Smirnov statistic)")):
         if values is None:
             continue
+        rows = np.array([i for i in order if np.isfinite(values[i])], dtype=int)[::-1]   # largest at the top
+        if not len(rows):
+            print(f"[{regime}/{output_metric}] {name}: no defined value, not drawn")
+            continue
+        n_undefined = int((~np.isfinite(values)).sum())
         fig, ax = hs.new_figure()
         y = np.arange(len(rows))
         ax.barh(y, values[rows], height=0.65, color=colour, edgecolor="black", linewidth=1.5, zorder=3,
                 xerr=err[rows] if err is not None else None,
                 error_kw=dict(ecolor="black", elinewidth=2.2, capsize=5, capthick=2.2))
-        ends = values[rows] + (err[rows] if err is not None else 0)
+        ends = values[rows] + (np.nan_to_num(err[rows]) if err is not None else 0)
         for yi, v, e in zip(y, values[rows], ends):
             ax.annotate(f"{v:.3f}", (e, yi), xytext=(6, 0), textcoords="offset points", ha="left", va="center",
                         fontsize=hs.ANNOT_PT, fontweight="bold", color="black", zorder=6)
@@ -1984,8 +1996,10 @@ def plot_givendata_results(results, regime, output_metric, param_names, top_n=15
                 if err is not None else "")
         top = names[rows[-1]]
         caption = (rf"{words} of {quantity} through {where}: the {len(rows)} largest of {len(names)} parameters, "
-                   rf"ranked by $\delta$, each value at the end of its bar. The largest is {param_label(top)} "
-                   rf"({values[rows[-1]]:.3f}).{conf}")
+                   rf"ranked by {by}, each value at the end of its bar. The largest is {param_label(top)} "
+                   rf"({values[rows[-1]]:.3f}).{conf}"
+                   + (f" {n_undefined} of the {len(names)} parameters have no defined value and are not ranked."
+                      if n_undefined else ""))
         panels.append(Panel(name, fig, ax, caption))
     _show(show)
     return panels
