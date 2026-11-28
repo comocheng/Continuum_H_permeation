@@ -79,7 +79,7 @@ STEP_COLOURS = {
 }
 
 #: Model level -> line and marker style. Used where colour means the level (level figures).
-#: One hue per level family; the three L4 variants share sky blue and differ by line and marker;
+#: One hue per level family; the L4 keys share sky blue and differ by marker;
 #: a +L6 (surface kinetics) variant keeps its level's hue and is dashed with square markers.
 LEVEL_STYLE = {
     "L1": dict(color=COLOURS["black"], ls="-", marker="o"),
@@ -88,8 +88,6 @@ LEVEL_STYLE = {
     "L3": dict(color=COLOURS["green"], ls="-", marker="o"),
     "L4": dict(color=COLOURS["sky"], ls="-", marker="D"),
     "L4_gb": dict(color=COLOURS["sky"], ls="-", marker="^"),
-    "L4_trap": dict(color=COLOURS["sky"], ls="--", marker="v"),
-    "L4_both": dict(color=COLOURS["sky"], ls=":", marker="D"),
     "L5": dict(color=COLOURS["vermilion"], ls="-", marker="o"),
 }
 

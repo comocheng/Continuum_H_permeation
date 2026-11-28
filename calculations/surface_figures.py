@@ -20,7 +20,7 @@ Panel names (files ``<figure>-<panel>``), the same in every figure that has the 
   coverage    surface coverage against pressure (L1+L6, L2a+L6)
   arrhenius   flux against inverse temperature at one pressure per regime (L2+L6)
   defects     flux against defect fraction, one line per defect type (L3+L6)
-  diffusivity D_eff / D_m against temperature, one line per microstructure mode (L2+L4+L6)
+  diffusivity D_eff / D_m against temperature, grain-boundary enhancement off and on (L2+L4+L6)
   enhancement flux ratios against pressure (L3+L4+L6)
   resistance  resistance fractions against pressure
   limit       the limit check: the +L6 flux against the flux it must recover
@@ -48,12 +48,14 @@ STEP_NAMES = {"oxide surface": "Oxide-surface limited", "metal surface": "Metal-
               "oxide diffusion": "Oxide-diffusion limited", "metal diffusion": "Metal-diffusion limited",
               "mixed": "Mixed"}
 STEP_WORDS = {k: v.lower() for k, v in STEP_NAMES.items()}
+#: house_style keys the no-majority regime as wall_labels.MIXED_CONTROL; here it is "mixed"
+STEP_COLOURS = {**hs.STEP_COLOURS, "mixed": hs.STEP_COLOURS[hs.MIXED_CONTROL]}
 STEP_MARKERS = {"oxide surface": "P", "metal surface": "P", "oxide diffusion": "s", "metal diffusion": "o",
                 "mixed": "X"}
 #: resistance fractions: the step's colour, and a line style and marker each, so colour is not the only cue
 FRACTION_STYLE = {"surface": ("-", "P"), "oxide": ("--", "s"), "metal": (DOTTED, "o")}
 FRACTION_NAMES = {"surface": "Surface (dissociation)", "oxide": "Oxide (diffusion)", "metal": "Metal (diffusion)"}
-#: conditions (defect types, defect fractions, modes) in one hue: line style and marker apart
+#: conditions (defect types, defect fractions) in one hue: line style and marker apart
 CONDITION_MARKS = [("-", "o"), ("--", "s"), (DOTTED, "^"), (DASHDOT, "D"), ((0, (3, 1.5)), "v")]
 
 
@@ -267,7 +269,7 @@ def regime_flux_panel(P, J, frac_surface, frac_oxide=None, frac_metal=None, surf
     idx = np.flatnonzero(ok)
     for regime in order:
         step = steps[regime]
-        style = dict(color=hs.STEP_COLOURS[step], ls="-", marker=STEP_MARKERS[step])
+        style = dict(color=STEP_COLOURS[step], ls="-", marker=STEP_MARKERS[step])
         sel = idx[rl[idx] == regime]
         for _, g in groupby(enumerate(sel), lambda t: t[0] - t[1]):
             grp = [k for _, k in g]
@@ -321,7 +323,7 @@ def resistance_panel(P, fractions, crossovers=(), surface="oxide surface", model
         if not ok.any():
             continue
         ls, marker = FRACTION_STYLE[key]
-        style = dict(color=hs.STEP_COLOURS[steps[key]], ls=ls, marker=marker)
+        style = dict(color=STEP_COLOURS[steps[key]], ls=ls, marker=marker)
         _plot(ax, P[ok], f[ok], style)
         handles.append(_handle(style))
         labels.append(FRACTION_NAMES[key])
@@ -551,13 +553,13 @@ def arrhenius_panel(arrhenius, name, surface="oxide surface"):
         Jt = np.asarray(c["J"], float)
         classes = np.asarray(c["classes"])
         step = steps[c["regime"]]
-        colour = hs.STEP_COLOURS[step]
+        colour = STEP_COLOURS[step]
         for cls, (reg, filled) in ARRHENIUS_CLASSES.items():
             m = (classes == cls) & _ok(Jt)
             if not m.any():
                 continue
             st = steps[reg]
-            col = hs.STEP_COLOURS[st]
+            col = STEP_COLOURS[st]
             ax.plot(inv_T[m], Jt[m], ls="none", marker=STEP_MARKERS[st], ms=10 if filled else 8,
                     color=col, mfc=col if filled else "white", mec=col, mew=2.0, zorder=4)
             xs.append(inv_T[m]); ys.append(Jt[m])
@@ -584,9 +586,9 @@ def arrhenius_panel(arrhenius, name, surface="oxide surface"):
     for c in arrhenius["cases"]:
         if c.get("J") is None:
             step = steps[c["regime"]]
-            handles.append(Line2D([], [], ls="none", marker=STEP_MARKERS[step], ms=9, color=hs.STEP_COLOURS[step]))
+            handles.append(Line2D([], [], ls="none", marker=STEP_MARKERS[step], ms=9, color=STEP_COLOURS[step]))
             labels.append(f"{STEP_NAMES[step]}: no pressure where it dominates")
-            colours.append(hs.STEP_COLOURS[step])
+            colours.append(STEP_COLOURS[step])
             words.append(f"{STEP_WORDS[step]}: no pressure where it holds 90~\\% of the resistance")
     if open_used:
         handles.append(Line2D([], [], ls="none", marker="o", ms=9, mfc="white", mec="black", mew=2.0))
@@ -731,36 +733,42 @@ def _defect_panel(defects, cond):
 # L2+L4+L6: perfect oxide on a defective metal
 # --------------------------------------------------------------------------------------------------
 
-MODE_STYLE = {"none": dict(hs.level_style("L2bL6")), "gb_only": hs.level_style("L4_gb"),
-              "trapping_only": hs.level_style("L4_trap"), "both": hs.level_style("L4_both")}
-MODE_NAMES = {"none": "mode none (L2+L6)", "gb_only": "Grain boundaries only", "trapping_only": "Trapping only",
-              "both": "Both (traps and grain boundaries)"}
+#: grain-boundary (GB) enhancement of the metal diffusivity, off (the L2+L6 baseline) and on
+GB_STYLE = {False: hs.level_style("L2bL6"), True: hs.level_style("L4_gb")}
+GB_NAMES = {False: "GB off (L2+L6)", True: "GB on"}
 
 
-def l2l4l6_panels(P, mode_curves, mode, slope_net, frac_surface, frac_oxide, frac_metal, crossovers,
-                  diffusivity, D_ratio, J_reference, J_none, T_C, grain_um):
+def _gb_word(gb_on):
+    return "GB on" if gb_on else "GB off"
+
+
+def l2l4l6_panels(P, gb_curves, gb_on, slope_net, frac_surface, frac_oxide, frac_metal, crossovers,
+                  diffusivity, D_ratio, J_reference, J_off, T_C, grain_um):
     """L2+L4+L6 (perfect oxide on a defective metal, surface kinetics): flux, diffusivity, resistance, limit.
-    mode_curves: [(mode, J, frac_surface, frac_oxide, frac_metal)] on P; diffusivity: {'T_C', 'ratio':
-    {mode: array}, 'T_cross': {mode: °C or None}, 'T_op_C'}; D_ratio: D_eff/D_m at the operating mode."""
+    gb_curves: [(gb, J, frac_surface, frac_oxide, frac_metal)] on P, gb False/True for grain-boundary
+    enhancement off/on; gb_on: the operating setting (MODEL_OPTIONS); diffusivity: {'T_C', 'ratio': {gb: array},
+    'T_cross': {gb: °C or None}, 'T_op_C'}; D_ratio: D_eff/D_m at the operating setting; J_off: L2+L4+L6 with
+    GB enhancement off, to recover J_reference (L2+L6)."""
     name, cond = "L2+L4+L6", _conditions(T_C, f", grain size {grain_um:.0f}~\\textmu m")
+    op = _gb_word(gb_on)
     P = np.asarray(P, float)
     fig, ax = hs.new_figure()
     handles, labels, colours, xs, ys = [], [], [], [], []
     words, drawn, names = [], [], []
-    n = sum(_ok(P, np.asarray(c[1], float)).any() for c in mode_curves)
-    for m, J, fs, fo, fm in mode_curves:
+    n = sum(_ok(P, np.asarray(c[1], float)).any() for c in gb_curves)
+    for g, J, fs, fo, fm in gb_curves:
         J = np.asarray(J, float)
         ok = _ok(P, J)
         if not ok.any():
             continue
-        style = MODE_STYLE.get(m, _style("L4"))
+        style = GB_STYLE[bool(g)]
         _plot(ax, P[ok], J[ok], style, stagger=(len(drawn), n))
-        drawn.append(J); names.append(MODE_NAMES.get(m, m).lower().replace("mode none (l2+l6)", "mode none"))
-        lab = MODE_NAMES.get(m, m)
-        if m == mode:
+        drawn.append(J); names.append(_gb_word(g))
+        lab = GB_NAMES[bool(g)]
+        if bool(g) == bool(gb_on):
             line = _regime_slope_line(P, J, regimes(fs, fo, fm), "oxide surface")
             lab += (f"\n{line}" if line else "") + (f"\nnet slope {slope_net:.2f}" if np.isfinite(slope_net) else "")
-            words.append(f"for the operating mode ({mode.replace('_', ' ')}): {line}, net slope {slope_net:.2f}")
+            words.append(f"for the operating setting ({op}): {line}, net slope {slope_net:.2f}")
         handles.append(_handle(style)); labels.append(lab); colours.append(style["color"])
         xs.append(P[ok]); ys.append(J[ok])
     _log_axes(ax, np.concatenate(xs), np.concatenate(ys))
@@ -769,21 +777,21 @@ def l2l4l6_panels(P, mode_curves, mode, slope_net, frac_surface, frac_oxide, fra
     hs.labels_or_key(fig, ax, handles, labels, ncol=2, colours=colours)
     flux = Panel("flux", fig, ax,
                  f"Flux of {name} (a perfect oxide on a defective metal, with oxide-surface kinetics){cond} against "
-                 "upstream pressure for each microstructure mode of the metal: none (the L2+L6 baseline), grain "
-                 "boundaries only, trapping only, and both. Fitted log--log slopes " + "; ".join(words) + "."
+                 "upstream pressure with grain-boundary (GB) enhancement of the metal diffusivity off (the L2+L6 "
+                 "baseline) and on. Fitted log--log slopes " + "; ".join(words) + "."
                  + coincide_words(P, drawn, names),
                  np.concatenate(xs), np.concatenate(ys), keyed=True)
     panels = [flux, _diffusivity_panel(diffusivity, name)]
     panels.append(resistance_panel(
         P, {"surface": frac_surface, "oxide": frac_oxide, "metal": frac_metal}, crossovers,
-        model=f"{name}{cond}, mode {mode.replace('_', ' ')}",
-        note=[f"mode {mode.replace('_', ' ')}", f"$D_\\mathrm{{eff}}/D_m$ = {D_ratio:.4f}"]))
-    mx, mn = _errors(J_reference, J_none)
+        model=f"{name}{cond}, {op}",
+        note=[op, f"$D_\\mathrm{{eff}}/D_m$ = {D_ratio:.4f}"]))
+    mx, mn = _errors(J_reference, J_off)
     panels.append(parity_panel(
-        [(J_reference, J_none, f"{name}, mode none", _style("L2bL6"))],
+        [(J_reference, J_off, f"{name}, GB off", _style("L2bL6"))],
         rf"L2+L6 flux ({J_UNIT})", rf"{name} flux ({J_UNIT})",
-        ["mode none"] + _check_lines(mx, mn),
-        f"Limit check{cond}: with the microstructure switched off (mode none) the {name} flux must recover the "
+        ["GB off"] + _check_lines(mx, mn),
+        f"Limit check{cond}: with grain-boundary enhancement off the {name} flux must recover the "
         f"L2+L6 flux at every pressure. {_limit_words(mx, mn)}"))
     return [p for p in panels if p is not None]
 
@@ -793,24 +801,26 @@ def _diffusivity_panel(d, name):
     fig, ax = hs.new_figure()
     handles, labels, colours, xs, ys = [], [], [], [], []
     words = []
-    for m, ratio in d["ratio"].items():
+    for g, ratio in d["ratio"].items():
         r = np.asarray(ratio, float)
         ok = np.isfinite(r) & (r > 0)
         if not ok.any():
             continue
-        style = MODE_STYLE.get(m, _style("L4"))
-        _plot(ax, T[ok], r[ok], style, stagger=(list(d["ratio"]).index(m), len(d["ratio"])))
-        lab = MODE_NAMES.get(m, m).replace("mode none (L2+L6)", "mode none ($D_\\mathrm{eff} = D_m$)")
-        tc = d.get("T_cross", {}).get(m)
+        style = GB_STYLE[bool(g)]
+        _plot(ax, T[ok], r[ok], style, stagger=(list(d["ratio"]).index(g), len(d["ratio"])))
+        lab = "GB off ($D_\\mathrm{eff} = D_m$)" if not g else GB_NAMES[True]
+        tc = d.get("T_cross", {}).get(g)
         if tc is not None and np.isfinite(tc):
-            lab += f"\nequals $D_m$ at {tc:.0f} °C"
-            words.append(f"{MODE_NAMES.get(m, m).lower()} equals the lattice value at {tc:.0f}~\\textdegree C")
+            lab += f"\ncrosses $D_m$ at {tc:.0f} °C"
+            words.append(f"With {_gb_word(g)} it crosses the lattice value at {tc:.0f}~\\textdegree C")
         handles.append(_handle(style)); labels.append(lab); colours.append(style["color"])
         xs.append(T[ok]); ys.append(r[ok])
     x_all, y_all = np.concatenate(xs), np.concatenate(ys)
     pad = 0.04 * (x_all.max() - x_all.min())
     ax.set_xlim(x_all.min() - pad, x_all.max() + pad)
-    hs.set_log_y(ax, np.r_[y_all, 1.0])
+    # With coarse grains D_eff/D_m stays within a hair of 1; keep 0.3 to 3 in view on the log axis so the
+    # (lack of) enhancement reads at its true size rather than magnified on a sliver of a decade.
+    hs.set_log_y(ax, np.r_[y_all, 0.3, 3.0])
     hs.reference_line(ax, 1.0, **REF_DASHED)
     handles.append(_ref_handle(REF_DASHED)); labels.append(r"$D_\mathrm{eff} = D_m$ (lattice)"); colours.append("black")
     T_op = d.get("T_op_C")
@@ -821,12 +831,18 @@ def _diffusivity_panel(d, name):
     ax.set_xlabel("Temperature (°C)")
     ax.set_ylabel(r"$D_\mathrm{eff}/D_m$")
     hs.labels_or_key(fig, ax, handles, labels, ncol=2, colours=colours)
-    lo = {m: np.nanmin(np.asarray(r, float)) for m, r in d["ratio"].items()}
+    rng = {g: (np.nanmin(np.asarray(r, float)), np.nanmax(np.asarray(r, float))) for g, r in d["ratio"].items()}
+    on = rng.get(True)
+    gain = ""
+    if on is not None and np.all(np.isfinite(on)):
+        hi = on[1]
+        gain = (f" With GB enhancement on, $D_\\mathrm{{eff}}/D_m$ is at most {hi:.6g}"
+                + (f" (an increase of {hs.tex_num(100 * (hi - 1), 2)}~\\%)" if hi > 1 else "")
+                + f" and at least {on[0]:.6g}.")
     caption = (f"Effective diffusivity of the defective metal relative to the lattice, $D_\\mathrm{{eff}}/D_m$, against "
-               f"temperature ({x_all.min():.0f} to {x_all.max():.0f}~\\textdegree C) for each microstructure mode of "
-               f"{name}. Grey dashed: the lattice value; grey dotted: the operating temperature. The lowest values are "
-               + hs.tex_join(f"{hs.tex_num(v, 2)} ({MODE_NAMES.get(m, m).lower()})" for m, v in lo.items() if np.isfinite(v))
-               + (". " + "; ".join(words) + "." if words else "."))
+               f"temperature ({x_all.min():.0f} to {x_all.max():.0f}~\\textdegree C) for {name} with grain-boundary "
+               "(GB) enhancement off (where $D_\\mathrm{eff} = D_m$) and on. Grey dashed: the lattice value; grey "
+               "dotted: the operating temperature." + gain + (" " + "; ".join(words) + "." if words else ""))
     return Panel("diffusivity", fig, ax, caption, x_all, y_all, keyed=True)
 
 
@@ -835,20 +851,21 @@ def _diffusivity_panel(d, name):
 # --------------------------------------------------------------------------------------------------
 
 HIERARCHY = {   # case -> (key name, style): +L6 levels in their base level's hue, each its own line and marker
-    "L2L6": ("L2+L6: f = 0, mode none", _style("L2bL6", ls="--", marker="s")),
-    "L3L6": ("L3+L6: configured f, mode none", _style("L3L6", ls=DASHDOT, marker="D")),
-    "L2L4L6": ("L2+L4+L6: f = 0, operating mode", _style("L4L6", ls=DOTTED, marker="^")),
+    "L2L6": ("L2+L6: f = 0, GB off", _style("L2bL6", ls="--", marker="s")),
+    "L3L6": ("L3+L6: configured f, GB off", _style("L3L6", ls=DASHDOT, marker="D")),
+    "L2L4L6": ("L2+L4+L6: f = 0, {gb}", _style("L4L6", ls=DOTTED, marker="^")),
     "L3L4L6": ("L3+L4+L6: both active", _style("L5L6", ls="-", marker="o")),
 }
 
 
 def l3l4l6_panels(P, hierarchy, fractions_full, slope_net, frac_surface, frac_oxide, frac_metal, crossovers,
-                  n_unresolved, J_limit1, J_ref1, J_limit2, J_ref2, mode, T_C, total_fraction):
+                  n_unresolved, J_limit1, J_ref1, J_limit2, J_ref2, gb_on, T_C, total_fraction):
     """L3+L4+L6 (defective oxide on a defective metal, surface kinetics): flux, enhancement, resistance, limit.
     hierarchy: {case: J} on P for 'L2L6', 'L3L6', 'L2L4L6', 'L3L4L6'; fractions_full: (fs, fo, fm) of the full
-    model on P, for its regime slopes; limit 1: f -> 0 against L2+L4+L6; limit 2: mode none against L3+L6."""
-    name = "L3+L4+L6"
-    cond = _conditions(T_C, f", mode {mode.replace('_', ' ')}, defect fraction {hs.tex_num(100 * total_fraction, 2)}~\\%")
+    model on P, for its regime slopes; limit 1: f -> 0 against L2+L4+L6; limit 2: grain-boundary (GB)
+    enhancement off against L3+L6. gb_on: the operating GB setting (MODEL_OPTIONS)."""
+    name, op = "L3+L4+L6", _gb_word(gb_on)
+    cond = _conditions(T_C, f", {op}, defect fraction {hs.tex_num(100 * total_fraction, 2)}~\\%")
     P = np.asarray(P, float)
     fig, ax = hs.new_figure()
     handles, labels, colours, xs, ys = [], [], [], [], []
@@ -856,6 +873,7 @@ def l3l4l6_panels(P, hierarchy, fractions_full, slope_net, frac_surface, frac_ox
     drawn, names = [], []
     n = sum(_ok(P, np.asarray(hierarchy.get(c, np.full(len(P), np.nan)), float)).any() for c in HIERARCHY)
     for case, (lab, style) in HIERARCHY.items():
+        lab = lab.format(gb=op)
         J = np.asarray(hierarchy.get(case, np.full(len(P), np.nan)), float)
         ok = _ok(P, J)
         if not ok.any():
@@ -879,7 +897,7 @@ def l3l4l6_panels(P, hierarchy, fractions_full, slope_net, frac_surface, frac_ox
                  f"{slope_net:.2f}." + coincide_words(P, drawn, names), np.concatenate(xs), np.concatenate(ys),
                  keyed=True)
     panels = [flux, _enhancement_panel(P, hierarchy, cond)]
-    note = [f"dominant path, mode {mode.replace('_', ' ')}"]
+    note = [f"dominant path, {op}"]
     if n_unresolved:
         note.append(f"{n_unresolved} points with no dominant path")
     panels.append(resistance_panel(
@@ -889,13 +907,13 @@ def l3l4l6_panels(P, hierarchy, fractions_full, slope_net, frac_surface, frac_ox
     mx2, mn2 = _errors(J_ref2, J_limit2)
     panels.append(parity_panel(
         [(J_ref1, J_limit1, r"$f \to 0$, against L2+L4+L6", _style("L4", marker="o")),
-         (J_ref2, J_limit2, "mode none, against L3+L6", _style("L3", marker="s"))],
+         (J_ref2, J_limit2, "GB off, against L3+L6", _style("L3", marker="s"))],
         rf"Reference flux ({J_UNIT})", rf"{name} flux ({J_UNIT})",
-        _check_lines(mx1, None, r"$f \to 0$")[:1] + _check_lines(mx2, None, "mode none")[:1]
+        _check_lines(mx1, None, r"$f \to 0$")[:1] + _check_lines(mx2, None, "GB off")[:1]
         + (["both checks pass (under 1 %)"] if np.isfinite(mx1) and np.isfinite(mx2) and max(mx1, mx2) < 1 else
            ["check failed: a max error above 1 %"]),
         f"Two limit checks{cond}: with every defect fraction near zero the {name} flux must recover L2+L4+L6 "
-        f"(largest difference {_tex_pct(mx1)}), and with the microstructure switched off (mode none) it must "
+        f"(largest difference {_tex_pct(mx1)}), and with grain-boundary enhancement off it must "
         f"recover L3+L6 (largest difference {_tex_pct(mx2)})."
         + (" Both pass (under 1~\\%)." if np.isfinite(mx1) and np.isfinite(mx2) and max(mx1, mx2) < 1 else
            " At least one fails (above 1~\\%).")))
