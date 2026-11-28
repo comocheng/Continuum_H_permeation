@@ -333,7 +333,7 @@ def _marks_text(groups, sweep_key, qty):
     """Caption words for the marks: each regime, its marker and its fitted exponent."""
     marks = []
     for (short, _), g in groups.items():
-        words = ("mixed control, no process with X > 0.5" if short == "Mixed control"
+        words = ("mixed control, no process with $X > 0.5$" if short == "Mixed control"
                  else hs.regime_long(g["regs"][0]).replace(" (not fitted)", "").replace(": ", ", "))
         words = words[0].lower() + words[1:]
         shape = ("open " if g["hollow"] else "") + hs.MARKER_WORDS.get(g["marker"], "marks")
