@@ -181,3 +181,20 @@ data, so read them as what the model does, not as predictions.
 - **Model 2, Hastelloy N and Incoloy 802.** A second oxide roughly halves the flux, and the
   columns/mixed band is wide (4–7×) when the oxides have pinholes. Defect geometry matters
   for these walls.
+
+### What the two-sided sensitivity analysis shows
+
+`sensitivity_regime_two_sided.ipynb` (Model 2, isothermal at 873 K, 34 sampled
+parameters, about 3,500 rows per regime cluster) gives the same picture in all three
+studies:
+
+- Inside the `oxide_dn` and `surface_dn` clusters, a downstream parameter is the top
+  driver of log flux: `oxide_thickness_dn` at 3.3–3.8× the dummy-parameter noise floor,
+  and `k_diss_ref_dn` at 4.6–5.3×. Once a downstream step limits the wall, that step's
+  own properties set the flux, as they would for an upstream step.
+- In the untargeted `metal` preset, downstream parameters only just clear the noise floor
+  (at most 1.2×). Over the default ranges, the downstream face matters only when a
+  downstream step becomes the slow one.
+- Water partial pressure is at or below the noise floor everywhere except the
+  surface-limited clusters, and even there it reaches only 1.0–1.2×, with placeholder
+  adsorption constants. This is what the site-blocking argument above predicts.
