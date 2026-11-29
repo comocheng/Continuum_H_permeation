@@ -88,6 +88,38 @@ OXIDE_DEFECTS = {
     # True  = assume fast metal kinetics (Sieverts limit, no k_diss_metal needed)
 }
 
+# =============================================================================
+# TWO-SIDED WALL (calculations/two_sided.py)
+#
+# Levels 1-6 put an oxide on the upstream face only. These keys describe the
+# downstream face and the gas on each side. All are optional: without them
+# model_config gives a bare downstream face and pure H2 on both sides, which is the
+# Levels 1-6 wall.
+# =============================================================================
+# Downstream oxide thickness, m. 0 = bare downstream face; e.g. 1e-6 for oxide on both faces.
+CONDITIONS['L_oxide_downstream'] = 0.0
+# Co-adsorbing gases on each side, partial pressures in Pa (H2 itself is P_upstream /
+# P_downstream). They compete for surface sites (COADSORBATES below), so only Model 2,
+# which has a surface step, responds to them.
+CONDITIONS['coadsorbates_upstream']   = {'H2O': 0.0, 'CO': 0.0}
+CONDITIONS['coadsorbates_downstream'] = {'H2O': 0.0, 'CO': 0.0}
+
+# The OXIDES entry that forms on the downstream face. None = the upstream oxide.
+OXIDE_DOWNSTREAM = None
+
+# Defects in the downstream oxide; a copy of the upstream values by default.
+OXIDE_DEFECTS_DOWNSTREAM = {
+    'components':         dict(OXIDE_DEFECTS['components']),
+    'thickness_factor':   OXIDE_DEFECTS['thickness_factor'],
+    'diffusivity_factor': OXIDE_DEFECTS['diffusivity_factor'],
+}
+
+# Model 2 downstream surface. 'finite': H recombines and leaves at the rate set by the
+# downstream surface's own kinetics (metal, or downstream oxide). 'instant': the
+# Levels 1-6 boundary, C = K_s sqrt(P_downstream), i.e. infinitely fast recombination.
+MODEL_OPTIONS['downstream_recombination'] = 'finite'
+
+
 # -----------------------------------------------------------------------------
 # SUGGESTED PARAMETER RANGES — Level 5 (19 parameters)   ** TUNE ME **
 # -----------------------------------------------------------------------------
@@ -220,6 +252,53 @@ REGIME_PRESETS_L5 = {
 }
 
 # -----------------------------------------------------------------------------
+# TWO-SIDED WALL — SA ranges and regime presets   ** TUNE ME **
+#
+# The Level 5L6 ranges for everything the faces share and for the upstream face, plus
+# the downstream oxide (suffix _dn) and the water partial pressure on each side.
+# The rest of the downstream oxide (E_D_ox_dn, K_ox_ref_dn, ...) stays at its default.
+# P_downstream stays at CONDITIONS['P_downstream']: log sampling cannot reach 0.
+# Regimes are the five series steps: surface_up, oxide_up, metal, oxide_dn, surface_dn.
+# -----------------------------------------------------------------------------
+SUGGESTED_RANGES_TWO_SIDED = {
+    **SUGGESTED_RANGES_LEVEL5L6,
+    'oxide_thickness_dn': list(CONDITIONS['L_oxide_range']),
+    'D_ox_ref_dn':        list(SUGGESTED_RANGES_LEVEL5L6['D_ox_ref']),
+    'f_pinhole_dn':       list(SUGGESTED_RANGES_LEVEL5L6['f_pinhole']),
+    'f_crack_dn':         list(SUGGESTED_RANGES_LEVEL5L6['f_crack']),
+    'f_gb_defect_dn':     list(SUGGESTED_RANGES_LEVEL5L6['f_gb_defect']),
+    'k_diss_ref_dn':      list(SUGGESTED_RANGES_LEVEL5L6['k_diss_ref']),
+    'P_H2O_up':           [1e-2, 1e4],   # Pa
+    'P_H2O_dn':           [1e-2, 1e4],   # Pa
+}
+
+def _mirror_dn(block):
+    """A preset block with every parameter that has a downstream twin moved to it."""
+    return {(k + '_dn' if k + '_dn' in SUGGESTED_RANGES_TWO_SIDED else k): v
+            for k, v in block.items()}
+
+_SA_THIN_OXIDE    = {'oxide_thickness': [1e-9, 1e-8]}
+
+REGIME_PRESETS_TWO_SIDED = {
+    'metal':      _sa_ranges_with(SUGGESTED_RANGES_TWO_SIDED, {}),
+    'oxide_up':   _sa_ranges_with(SUGGESTED_RANGES_TWO_SIDED,
+                                  {**_SA_DEFECTS_OFF, **_SA_SLOW_OXIDE, **_SA_FAST_METAL,
+                                   **_SA_FAST_SURFACE, **_mirror_dn(_SA_THIN_OXIDE)}),
+    'oxide_dn':   _sa_ranges_with(SUGGESTED_RANGES_TWO_SIDED,
+                                  {**_mirror_dn(_SA_DEFECTS_OFF), **_mirror_dn(_SA_SLOW_OXIDE),
+                                   **_SA_FAST_METAL, **_SA_FAST_SURFACE, **_SA_THIN_OXIDE}),
+    'surface_up': _sa_ranges_with(SUGGESTED_RANGES_TWO_SIDED, _SA_SLOW_SURFACE),
+    # slow recombination on a thin, fast downstream oxide that covers the face
+    'surface_dn': _sa_ranges_with(SUGGESTED_RANGES_TWO_SIDED,
+                                  {**_mirror_dn(_SA_DEFECTS_OFF), **_SA_FAST_METAL,
+                                   'P_upstream': [1e3, 1e7],
+                                   'oxide_thickness_dn': [1e-9, 1e-8],
+                                   'D_ox_ref_dn': [7.8e-18, 7.8e-17],
+                                   'k_diss_ref_dn': [9.487e-14, 9.487e-11]}),
+}
+
+
+# -----------------------------------------------------------------------------
 # SWEEP POINTS
 # What remains here is study design, which no probe can infer.
 # -----------------------------------------------------------------------------
@@ -337,3 +416,25 @@ MICROSTRUCTURE = {
     'grain_shape':         'equiaxed',  # confirmed Zhu 2021
     'gb_type':             'LAGB',     # ~50% Sigma3 (0 eV) + ~50% HAGB (0.27 eV)
 }
+
+# =============================================================================
+# CO-ADSORBATES (two-sided wall, Model 2) — PLACEHOLDER DATA
+#
+# Gases that compete with H for surface sites, in fast adsorption equilibrium
+# (competitive Langmuir): K_X(T) = K_ref exp(-H/R (1/T - 1/T_ref)) [1/Pa], per surface.
+# H < 0 (adsorption is exothermic), so K falls as T rises. Blocking slows dissociation and
+# recombination alike and leaves the equilibrium solubility unchanged, so it matters only
+# where a surface step limits the flux. No measured values for these surfaces are in
+# hand: the numbers below only make the mechanism visible. Replace before quoting.
+# =============================================================================
+COADSORBATES = {
+    'H2O': {'T_ref': 873,
+            'oxide': {'K_ref': 1e-3, 'H': -80000},    # hydroxylation of the oxide surface
+            'metal': {'K_ref': 1e-4, 'H': -60000},
+            'reference': 'PLACEHOLDER — no data'},
+    'CO':  {'T_ref': 873,
+            'oxide': {'K_ref': 1e-5, 'H': -40000},
+            'metal': {'K_ref': 1e-2, 'H': -100000},   # CO blocks H2 dissociation on metals
+            'reference': 'PLACEHOLDER — no data'},
+}
+
