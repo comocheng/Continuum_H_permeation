@@ -172,11 +172,14 @@ Ks_ref` — but the values do not satisfy it:
 | | stored $\Phi_{\text{ref}}$ | $D_{\text{ref}}K_{\text{ref}}$ | disagreement |
 |---|---|---|---|
 | 316L metal | 1.0000e-12 | 1.0920e-12 | 9.2% |
-| Cr₂O₃ oxide | 3.4000e-19 | 2.7625e-19 | 18.7% |
+
+The oxide used to disagree too (18.7%), because its diffusivity was taken from a
+different sample (Nemanič 2023 Sample 3) than its permeability (Sample 4). It now uses
+Sample 4 throughout, and $D_{\text{ref}}K_{\text{ref}} = \Phi_{\text{ref}}$ = 3.4e-19.
 
 The activation energies, by contrast, satisfy their derived relations *exactly*:
 $Q_p = E_D + \Delta H_s$ (61750 = 52102 + 9648) and
-$Q_{p,ox} = E_{D,ox} + \Delta H_{sol,ox}$ (234000). The energies were obtained by
+$Q_{p,ox} = E_{D,ox} + \Delta H_{sol,ox}$ (160000 = 70434 + 89566). The energies were obtained by
 arithmetic; the pre-factors were taken from separately reported and independently
 rounded measurements.
 

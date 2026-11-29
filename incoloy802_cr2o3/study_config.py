@@ -367,7 +367,14 @@ OXIDES = {
         'K_ox_ref':    0.35417,      # mol/m³/Pa^0.5 
         # ---- Activation energies ----
         'E_D_ox':      70434,      # J/mol (0.73 eV; DFT, Chen et al. 2010) 
-        'H_sol_ox':    163566,      # J/mol — Q_p − E_D 
+        # Q_p = E_D_ox + H_sol_ox = 160 kJ/mol: a two-point Arrhenius fit of the oxide
+        # permeability through Nemanic 2023 Sample 4 (3.4e-19 at 673 K) and Tanaka 2011
+        # (dense Cr2O3 scale, Phi_H 1.3-2.2e-10 mol H/m/s at a_H2 = 1, i.e. 2.1-3.5e-13
+        # mol H2/m/s/Pa^0.5 at 1273 K), giving 158-164 kJ/mol. With it, a 366 nm film on
+        # 0.5 mm 316L at 873 K has PRF ~43, against 58 measured by He 2014; the earlier
+        # 234 kJ/mol (Stover 1986's highest apparent value, the "almost undamaged" limit
+        # of a 100-234 kJ/mol spread) gave ~3 there and overshoots Tanaka 500x.
+        'H_sol_ox':    89566,      # J/mol — Q_p − E_D = 160000 − 70434
         # K_ox_ref / H_sol_ox above are the SIEVERTS constants (atomic H), read by Model 2
         # (the L6 family, and the two-sided wall with model=2).
 
@@ -382,15 +389,15 @@ OXIDES = {
         # surface reactions.
         'P_cal_henry':    1e5,                       # Pa
         'K_ox_henry_ref': 0.35417 / 1e5**0.5,        # mol/m³/Pa  (= 1.12e-3)
-        'H_sol_ox_henry': 163566,                    # J/mol, as the Sieverts fit
+        'H_sol_ox_henry': 89566,                     # J/mol, as the Sieverts fit
 
         # ---- Pre-exponential factors (Sieverts, Pa^0.5) ----
         'D_ox_0':      2.813e-13,   # m²/s
-        'K_ox_0':      1.757e+12,   # mol/m³/Pa^0.5
+        'K_ox_0':      3.17e+06,    # mol/m³/Pa^0.5  = K_ox_ref exp(H_sol_ox / R T_ref)
 
         # ---- Permeability at T_ref (Sieverts, Pa^0.5) ----
         'Phi_ox_ref':  3.4e-19,  # mol/m/s/Pa^0.5  = D_ox_ref * K_ox_ref
-        'Q_p_ox_J_per_mol': 234000,
+        'Q_p_ox_J_per_mol': 160000,   # Nemanic 2023 (673 K) + Tanaka 2011 (1273 K)
 
 
         # ---- Provenance, NOT geometry ----
@@ -417,7 +424,7 @@ OXIDES = {
 
         # ---- Metadata ----
         'reference': (
-            "Nemanic et al. 2023 (Phi, D), Stover 1986 (Q_p) and Chen 2011 (E_D): Undamaged chromia limit from Stover 1986 Fig.7 (sample Cr2)"
+            "Nemanic et al. 2023 Table 3 Sample 4 (Phi, D at 673 K), Tanaka et al. 2011 (Phi at 1273 K, with Nemanic giving Q_p) and Chen et al. 2011 (E_D, DFT)"
         ),
         # Validity range of the Nemanic/Stover data; read by
         'temperature_range':  [473, 773],

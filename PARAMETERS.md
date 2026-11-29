@@ -27,14 +27,14 @@ There are no trap or lattice-site-density parameters: hydrogen trapping does not
 | `D_ox_ref` | 9.6e-19 | m²/s | oxide diffusivity at `T_ref_oxide` |
 | `E_D_ox` | 70434 | J/mol | oxide diffusion activation energy |
 | `K_ox_henry_ref` | 1.12e-3 | mol m⁻³ **Pa⁻¹** | oxide solubility, Henry form (Model 1). An equivalent constant, `K_ox_ref / sqrt(P_cal_henry)` with `P_cal_henry` = 1e5 Pa (the pressure of the Nemanič 2023 data), not a measurement; see docs/caveats.md |
-| `H_sol_ox_henry` | 163566 | J/mol | oxide heat of solution, Henry form (Model 1) |
+| `H_sol_ox_henry` | 89566 | J/mol | oxide heat of solution, Henry form (Model 1) |
 
 Level 5L6 replaces these two with the Sieverts pair, which is the fit to the data:
 
 | Parameter | Value | Units | Meaning |
 |---|---|---|---|
 | `K_ox_ref` | 0.35417 | mol m⁻³ Pa⁻⁰·⁵ | oxide solubility, Sieverts form (Model 2) |
-| `H_sol_ox` | 163566 | J/mol | oxide heat of solution, Sieverts form (Model 2) |
+| `H_sol_ox` | 89566 | J/mol | oxide heat of solution, Sieverts form (Model 2): Q_p − E_D_ox with Q_p = 160 kJ/mol, from Nemanič 2023 (673 K) and Tanaka 2011 (1273 K) |
 | `T_ref_oxide` | 673 | K | measurement reference — **fixed** |
 
 ## C. Geometry — 2

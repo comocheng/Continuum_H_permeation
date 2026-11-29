@@ -87,8 +87,12 @@ overrides the geometry.
 - [x] **`D_ox_ref` was from the wrong sample.** 7.8e-19 m²/s was Sample 3 in Nemanič 2023
       Table 3, while Phi, K, D_ox_0 and the 48 nm thickness are Sample 4. Now 9.6e-19 (Sample 4),
       so D_ox_ref * K_ox_ref = Phi_ox_ref = 3.4e-19. SA range and presets rescaled with it.
-- [ ] **Verify `H_sol_ox` = Q_p − E_D = 234 − 70.4 kJ/mol.** Q_p is attributed to Stöver 1986,
-      not yet read. Nemanič 2023 gives no temperature dependence for the oxide.
+- [x] **Oxide Q_p.** 234 kJ/mol was Stöver 1986's highest apparent value (range 100-234,
+      read as the "almost undamaged" limit). It overshoots Tanaka 2011 (1273 K) 500x and gives a
+      PRF of ~3 where He 2014 measured 58 (316L, 873 K). Now 160 kJ/mol, a two-point fit through
+      Nemanič 2023 (673 K) and Tanaka 2011 (1273 K): `H_sol_ox` = 89566 J/mol.
+- [ ] **Oxide data window.** `temperature_range` stays [473, 773] (the Nemanič/Stöver window), so
+      873 K still warns, although the Q_p fit spans 673-1273 K. Decide whether to widen it.
 
 ## Known defects, not yet scheduled
 

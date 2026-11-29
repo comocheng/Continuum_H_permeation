@@ -172,7 +172,10 @@ def test_06_transport_permeability_is_pressure_invariant(m2):
                                       pm.MODEL_2)['permeability']
             for _ in range(3)]
     assert max(vals) / min(vals) - 1.0 < 1e-12
-    rows = [pm.level2b_L6(p, m2['P_down'], m2['L_m'], m2['k_diss'], m2['K_eq'],
+    # A slow surface (k_diss / 100), so the surface step matters at some of the pressures
+    # and the apparent value has something to vary with; at the study's own k_diss the
+    # wall can be transport-limited throughout.
+    rows = [pm.level2b_L6(p, m2['P_down'], m2['L_m'], m2['k_diss'] * 1e-2, m2['K_eq'],
                           m2['D_ox'], m2['K_ox'], m2['L_ox'], m2['D_m'], m2['K_s'])
             for p in (1e2, 1e5, 1e7)]
     pt = [r['Phi_transport'] for r in rows]
