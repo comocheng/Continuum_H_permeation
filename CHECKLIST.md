@@ -80,8 +80,13 @@ overrides the geometry.
 - [ ] **Pinhole size and spacing.** Where `spread_ratio` is large (Model 2, Hastelloy N and
       Incoloy 802 with defects: 4-7x), the flux depends on defect geometry the model does not
       have. A spreading-resistance model (pinhole radius r_p) is the next step if those walls matter.
-- [ ] **One K_ox for two oxides.** Known issue #2 (one `K_ox_ref` used as both a Henry and a
-      Sieverts constant) now applies to the downstream oxide as well.
+- [x] **One K_ox for two oxides.** Split (branch `split-oxide-solubility`): Model 1 reads
+      `K_ox_henry_ref`/`H_sol_ox_henry`, Model 2 reads `K_ox_ref`/`H_sol_ox`, on both faces.
+- [ ] **Check the Henry calibration pressure.** `P_cal_henry` = 1e5 Pa is provisional. Read the
+      upstream pressure range and the measured pressure exponent of oxidised Cr in Nemanič et
+      al. 2023 (open access, doi:10.1016/j.ijhydene.2022.11.267), and set `P_cal_henry` and
+      `K_ox_henry_ref` in all three studies. Also trace `D_ox_ref` = 7.8e-19 m²/s: it is not
+      Chen 2010's value (6e-15 m²/s at 673 K), and `D_ox_ref*K_ox_ref` = 2.8e-19 ≠ `Phi_ox_ref` = 3.4e-19.
 
 ## Known defects, not yet scheduled
 

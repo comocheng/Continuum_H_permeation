@@ -154,27 +154,26 @@ K_eq    (oxide)    2.798918e-05
 K_eq_metal         3.349488e-03
 ```
 
-Against Level 5's `4.304753e-06`, surface kinetics cut the flux by **77%** here — a
-factor of 4.4. Note also that `regime` is now **`oxide`**, where Level 5 on the same
-wall reported `metal`: the limiting step has changed, not merely weakened. Note the two
-separate kinetic pairs as well — the oxide surface and the bare metal exposed at
-pinholes have their own constants, as {doc}`equilibrium-models` describes.
+Against Level 5's `1.228872e-06`, surface kinetics cut the flux by **20%** here — a
+factor of 1.25. `regime` is **`oxide`**, as it is at Level 5 on the same wall; the
+surface takes only 1.9% of the rate control. Note the two separate kinetic pairs as
+well — the oxide surface and the bare metal exposed at pinholes have their own
+constants, as {doc}`equilibrium-models` describes.
 
 ```{important}
-**`frac_oxide` jumps by a factor of 140 between Level 5 and Level 5L6** — from
-`5.298543e-03` to `7.391910e-01` — even though the oxide's thickness and material
-properties are unchanged. That is enough to flip the wall from metal-limited to
-oxide-limited.
+**The two models now agree on the controlling step, but that is a calibration choice,
+not a convergence.** `frac_oxide` is `8.071794e-01` at Level 5 and `7.391910e-01` at
+Level 5L6. Before the oxide solubility was split, Level 5 read the Sieverts-calibrated
+`K_ox` as a Henry constant, its oxide came out about 316× more permeable at 1 bar, and
+`frac_oxide` jumped by a factor of 140 between the two models.
 
-This is the Henry/Sieverts split of {doc}`equilibrium-models` showing up in the
-numbers. Without Level 6 the oxide transports intact molecules under Henry's law
-and, with the Sieverts-calibrated `K_ox`, comes out extremely permeable. With
-Level 6 the species entering the oxide is atomic, transport becomes Sieverts, and
-the oxide's share of the resistance rises by more than two orders of magnitude.
-
-The jump is therefore expected given the model structure, but its *size* is
-inflated by the unresolved `K_ox` units issue. Do not read it as a physical
-finding about Cr₂O₃ until that constant is split.
+Model 1 now reads its own `K_ox_henry_ref`, an *equivalent* Henry constant matched to
+the Sieverts-form data at $P_{cal} = 10^5$ Pa, so the two oxides pass the same flux at
+1 bar by construction. Away from 1 bar they part again: the Henry oxide's flux scales
+as $P$, the Sieverts oxide's as $\sqrt{P}$. The difference between L5 and L5L6 still
+mixes a change of surface model with a change of oxide sorption law, so it is still not
+a measurement of what surface kinetics cost (compare L1 with L1+L6 for that). The
+calibration pressure is provisional; see {doc}`../caveats`.
 ```
 
 `PRF` is `nan` from this wrapper at default parameters. Use the Level 5 value

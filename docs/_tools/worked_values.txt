@@ -8,7 +8,7 @@ L_metal/L_oxide  0.001 / 1e-06 m
   D_metal                    2.363871e-10
   K_s_metal                  5.789261e-02
   D_ox                       1.394877e-17
-  K_ox                       2.868829e+02
+  K_ox                       9.072035e-01
 
 [L1 perfect metal] permeation_calc.calculate_simple_metal_flux
   flux                       4.327598e-06
@@ -17,21 +17,21 @@ L_metal/L_oxide  0.001 / 1e-06 m
   permeability               1.368507e-11
 
 [L2a perfect oxide] oxide_permeation.molecular_diffusion_flux
-  flux                       4.001663e-04
-  R_oxide                    2.498961e+08
+  flux                       1.265437e-06
+  R_oxide                    7.902410e+10
 
 [L2b series] interface_solver.calculate_oxide_metal_system
-  flux                       4.304261e-06
-  P_interface                9.892438e+04
-  resistance_ratio           5.436567e-03
-  regime                     metal_limited
+  flux                       1.172540e-06
+  P_interface                7.341104e+03
+  resistance_ratio           6.310965e+00
+  regime                     transition
 
 [L3 defective oxide] parallel_oxide_defect_paths.calculate_parallel_path_flux
-  flux_total                 4.304704e-06
-  flux_intact_contribution   4.218176e-06
-  flux_defect_contribution   8.652857e-08
-  PRF                        1.005318e+00
-  PRF_perfect                1.005422e+00
+  flux_total                 1.228869e-06
+  flux_intact_contribution   1.149089e-06
+  flux_defect_contribution   7.978020e-08
+  PRF                        3.521610e+00
+  PRF_perfect                3.690790e+00
 
 [L4 microstructure] defective_metal.calculate_gb_enhanced_diffusivity
   D_bulk                     2.363871e-10
@@ -50,15 +50,15 @@ L_metal/L_oxide  0.001 / 1e-06 m
   rate_limiting              metal
 
 [permeability tiers] calculations.permeability
-  tier 1 Phi_oxide           4.001663e-15  mol/m/s/Pa
+  tier 1 Phi_oxide           1.265437e-17  mol/m/s/Pa
   tier 1 Phi_metal           1.368507e-11  mol/m/s/Pa^0.5
   Model 1 has no tier 3: the two units above are not commensurable.
   tier 2 Phi_ox_eff/Phi_ox   1.009000   (f_crack=0.001, f_gb_defect=0)
   tier 2 Phi_ox_eff/Phi_ox   1.009000   (f_crack=0, f_gb_defect=0.001)
   tier 2 Phi_ox_eff/Phi_ox   1.180000   (f_crack=0.01, f_gb_defect=0.01)
-  Model 1 bilayer closed form 4.304261e-06  mol/m2/s
-  Model 1 bilayer brentq      4.304261e-06  mol/m2/s
-  relative difference         5.285e-14
+  Model 1 bilayer closed form 1.172540e-06  mol/m2/s
+  Model 1 bilayer brentq      1.172540e-06  mol/m2/s
+  relative difference         0.000e+00
   tier 3 Phi_transport       3.099374e-12  mol/m/s/Pa^0.5
   Model 2 eta_surf           0.999108
   tier 4 Phi_app             3.096608e-12
@@ -71,22 +71,22 @@ L_metal/L_oxide  0.001 / 1e-06 m
   D_metal                    2.363871e-10
   D_modification             1.000011e+00
   D_ox                       1.394877e-17
-  K_ox                       2.868829e+02
+  K_ox                       9.072035e-01
   K_s_metal                  5.789261e-02
-  PRF                        1.005318e+00
-  P_interface                9.892437e+04
-  defect_enhancement         1.000103e+00
-  flux                       4.304753e-06
+  PRF                        3.521643e+00
+  P_interface                7.340958e+03
+  defect_enhancement         1.048041e+00
+  flux                       1.228872e-06
   flux_bare_metal            4.327648e-06
-  flux_defect                8.652956e-08
-  flux_intact                4.218224e-06
-  frac_defect                2.010093e-02
-  frac_metal                 9.746005e-01
-  frac_oxide                 5.298543e-03
+  flux_defect                7.978105e-08
+  flux_intact                1.149091e-06
+  frac_defect                6.492219e-02
+  frac_metal                 1.278984e-01
+  frac_oxide                 8.071794e-01
   modification_factor        1.000011e+00
-  permeability               1.362644e-11
-  permeance                  1.361283e-08
-  regime                     metal
+  permeability               3.889920e-12
+  permeance                  3.886034e-09
+  regime                     oxide
   temperature                8.730000e+02
 
 [L5+L6 canonical wrapper] sensitivity.level5L6_model_wrapper on its DEFAULT_PARAMS

@@ -130,8 +130,10 @@ SUGGESTED_RANGES_LEVEL5 = {
     # Oxide transport (Cr2O3_sample4)
     'D_ox_ref':     [7.800e-21, 7.800e-17],
     'E_D_ox':       [69000, 71000],
-    'K_ox_ref':     [0.08, 0.4],
-    'H_sol_ox':     [20000, 170000],
+    # Model 1 oxide solubility is the equivalent Henry constant: the Sieverts range
+    # divided by sqrt(P_cal), for a calibration pressure anywhere in 1e3-1e5 Pa.
+    'K_ox_henry_ref': [0.08 / 1e5**0.5, 0.4 / 1e3**0.5],
+    'H_sol_ox_henry': [20000, 170000],
    
 
     # Geometry and operating point — from CONDITIONS
@@ -159,7 +161,12 @@ SUGGESTED_RANGES_LEVEL5 = {
 # Inherits all 19 Level 5 ranges and adds the surface-kinetics parameters.
 # -----------------------------------------------------------------------------
 SUGGESTED_RANGES_LEVEL5L6 = {
-    **SUGGESTED_RANGES_LEVEL5,
+    # The Level 5 ranges, with the oxide solubility in Sieverts form (Model 2)
+    # in place of the Henry form (Model 1).
+    **{k: v for k, v in SUGGESTED_RANGES_LEVEL5.items()
+       if k not in ('K_ox_henry_ref', 'H_sol_ox_henry')},
+    'K_ox_ref':            [0.08, 0.4],
+    'H_sol_ox':            [20000, 170000],
     # Oxide surface kinetics (Cr2O3)
     'k_diss_ref':          [9.487e-10, 9.487e-6],
     'E_diss':              [40000, 70000],
@@ -372,8 +379,21 @@ OXIDES = {
         'D_ox_ref':    7.800e-19,  # m²/s 
         'K_ox_ref':    0.35417,      # mol/m³/Pa^0.5 
         # ---- Activation energies ----
-        'E_D_ox':      70434,      # J/mol (1.24 eV) 
+        'E_D_ox':      70434,      # J/mol (0.73 eV; DFT, Chen et al. 2010) 
         'H_sol_ox':    163566,      # J/mol — Q_p − E_D 
+        # K_ox_ref / H_sol_ox above are the SIEVERTS constants (atomic H), read by Model 2
+        # (the L6 family, and the two-sided wall with model=2).
+
+        # ---- Henry form, for Model 1 (L2-L5, two-sided model=1) ----
+        # Model 1 dissolves molecular H2 in the oxide, C = K P. No molecular solubility
+        # of H2 in Cr2O3 has been measured: the data are Sieverts-form, and Stover 1986
+        # and Tanaka 2011 find atomic transport. So this is an EQUIVALENT Henry constant,
+        # matched to the Sieverts permeability at P_cal_henry, where the two oxide fluxes
+        # agree (D_ox is shared, so the match is made on K). PROVISIONAL: the pressure of
+        # the source measurements is not yet checked; read it from Nemanic 2023 and set it.
+        'P_cal_henry':    1e5,                       # Pa
+        'K_ox_henry_ref': 0.35417 / 1e5**0.5,        # mol/m³/Pa  (= 1.12e-3)
+        'H_sol_ox_henry': 163566,                    # J/mol, as the Sieverts fit
 
         # ---- Pre-exponential factors (Sieverts, Pa^0.5) ----
         'D_ox_0':      2.813e-13,   # m²/s

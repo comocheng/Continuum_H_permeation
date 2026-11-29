@@ -44,8 +44,8 @@ $$C = K_{ox}P$$
 This is Henry's law, and it is the single most important difference between the oxide
 and the metal. Everything downstream follows from it. (Once Level 6 models dissociation
 explicitly the species entering the oxide becomes atomic and this changes — see
-{doc}`equilibrium-models`, which also records an unresolved consequence for the shared
-`K_ox` constant.)
+{doc}`equilibrium-models`. The two models therefore read different oxide constants,
+`K_ox_henry_ref` here and `K_ox_ref` under Level 6; see {doc}`../caveats`.)
 
 The bulk treatment is identical to Level 1 — steady state, so $d^2C/dz^2 = 0$, so a
 linear profile and a constant gradient. Substituting the Henry boundary conditions:
@@ -224,7 +224,7 @@ wrong value — which is why this is drawn rather than asserted.
 | Series flux above either single-layer flux | Impossible. A layer in series can only add resistance. |
 | $L_{ox} \to 0$ does not recover Level 1 | The series composition is wrong, not the oxide data |
 | Regime label flipping under a small change | Expected near a threshold; read the ratio, not only the label |
-| log–log slope near 1.0 rather than 0.5 | The oxide is in control — a different study, or a much thicker coating |
+| log–log slope near 1.0 rather than 0.5 | The oxide is in control — as in the active study at low pressure (0.93 at 1 bar) |
 
 :::{note}
 **Worked values.** Real numbers from the active study — 316L / Cr₂O₃ at 873 K, 1 bar →
@@ -234,43 +234,49 @@ Level 2a, the oxide alone:
 
 ```text
 D_ox        1.394877e-17  m²/s
-K_ox        2.868829e+02  (see the units warning in equilibrium-models)
-R_oxide     2.498961e+08  Pa·s·m²/mol
-flux        4.001663e-04  mol/m²/s
+K_ox        9.072035e-01  mol/m³/Pa  (Henry form, K_ox_henry_ref)
+R_oxide     7.902410e+10  Pa·s·m²/mol
+flux        1.265437e-06  mol/m²/s
 ```
 
-Against Level 1's `4.327598e-06` for the same conditions, the oxide taken alone is
-roughly **92× more permeable than the metal**. A 1 µm Cr₂O₃ layer at this temperature is
-still not a barrier under Model 1, and that is what makes the study metal-limited
-through Level 5. Worth absorbing early: it explains why coating parameters barely move a
-Level 5 answer — and why they move a Level 5L6 answer a great deal, the oxide there
-carrying atomic H under Sieverts.
+Against Level 1's `4.327598e-06` for the same conditions, the oxide taken alone passes
+**3.4× less hydrogen than the metal**. A 1 µm Cr₂O₃ layer at this temperature is a real
+barrier under Model 1, and the oxide takes most of the rate control from here through
+Level 5.
+
+This `K_ox` is not a measured molecular solubility; none exists for H₂ in Cr₂O₃. It is
+an *equivalent* Henry constant, matched to the Sieverts-form data at
+$P_{cal} = 10^5$ Pa ($K_{ox}^{H} = K_{ox}^{S}/\sqrt{P_{cal}}$), so that at 1 bar this
+oxide-alone flux equals the Sieverts one. The calibration pressure is provisional; see
+{doc}`../caveats`.
 
 Level 2b, the series wall:
 
 ```text
-alpha (oxide permeance)   4.001663e-09  mol/m²/s/Pa
+alpha (oxide permeance)   1.265437e-11  mol/m²/s/Pa
 beta  (metal permeance)   1.368507e-08  mol/m²/s/Pa^0.5
 converged                 True
-P_interface               9.892438e+04  Pa   — 98.924% of P_up
-flux                      4.304261e-06  mol/m²/s
-flux_error                2.287e-19
-R_ox                      2.498961e+08
-R_metal                   4.596579e+10
-resistance_ratio          5.436567e-03
-regime                    metal_limited
+P_interface               7.341104e+03  Pa   — 7.341% of P_up
+flux                      1.172540e-06  mol/m²/s
+flux_error                1.806e-16
+R_ox                      7.902410e+10
+R_metal                   1.252171e+10
+resistance_ratio          6.310965e+00
+regime                    transition
 ```
 
-The interface pressure sits at 98.9% of upstream, so the oxide consumes about 1.1% of
-the available driving force and the metal takes the rest. The composite flux is 0.5%
-below the bare-metal Level 1 value — the coating is very nearly invisible.
+The interface pressure sits at 7.3% of upstream, so the oxide consumes about 93% of
+the available driving force. The composite flux is 73% below the bare-metal Level 1
+value: the coating cuts the flux by a factor of 3.7. The label reads `transition`
+rather than `oxide_limited` because the ratio, 6.3, is below the threshold of 10.
 
 Log–log slope of flux against $P_{\text{up}}$, measured at $10^4$, $10^5$ and $10^6$ Pa:
-`0.5085`, `0.5027`, `0.5009`. **This is the most informative line in the chapter.** The
-composite system reproduces the *metal's* slope of 0.5, not the oxide's 1.0 — an
-independent confirmation that the metal is in control, arrived at without consulting a
-single resistance value. The slight excess over 0.5, shrinking with pressure, is the
-oxide's small linear contribution.
+`0.9917`, `0.9316`, `0.7378`. **This is the most informative line in the chapter.** At
+low pressure the composite system reproduces the *oxide's* slope of 1.0; as pressure
+rises the metal's $\sqrt{P}$ law takes a growing share and the slope falls toward 0.5.
+That is the hand-over between the layers, read without consulting a single resistance
+value. Because a Henry layer's flux grows faster with pressure than a Sieverts layer's,
+the oxide controls at low pressure and the metal at high pressure.
 :::
 
 ```{note}

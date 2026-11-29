@@ -26,8 +26,15 @@ There are no trap or lattice-site-density parameters: hydrogen trapping does not
 |---|---|---|---|
 | `D_ox_ref` | 7.8e-19 | m²/s | oxide diffusivity at `T_ref_oxide` |
 | `E_D_ox` | 70434 | J/mol | oxide diffusion activation energy |
-| `K_ox_ref` | 0.35417 | mol m⁻³ Pa⁻⁰·⁵ | oxide solubility constant |
-| `H_sol_ox` | 163566 | J/mol | oxide heat of solution |
+| `K_ox_henry_ref` | 1.12e-3 | mol m⁻³ **Pa⁻¹** | oxide solubility, Henry form (Model 1). An equivalent constant, `K_ox_ref / sqrt(P_cal_henry)` with `P_cal_henry` = 1e5 Pa (provisional), not a measurement; see docs/caveats.md |
+| `H_sol_ox_henry` | 163566 | J/mol | oxide heat of solution, Henry form (Model 1) |
+
+Level 5L6 replaces these two with the Sieverts pair, which is the fit to the data:
+
+| Parameter | Value | Units | Meaning |
+|---|---|---|---|
+| `K_ox_ref` | 0.35417 | mol m⁻³ Pa⁻⁰·⁵ | oxide solubility, Sieverts form (Model 2) |
+| `H_sol_ox` | 163566 | J/mol | oxide heat of solution, Sieverts form (Model 2) |
 | `T_ref_oxide` | 673 | K | measurement reference — **fixed** |
 
 ## C. Geometry — 2
@@ -151,7 +158,7 @@ file: `model_config.py` supplies the fallback shown.
 | Parameter | Fallback | Source in `study_config.py` | Meaning |
 |---|---|---|---|
 | `oxide_thickness_dn` | 0 (bare face) | `CONDITIONS['L_oxide_downstream']` | downstream oxide thickness, m |
-| `D_ox_ref_dn`, `E_D_ox_dn`, `K_ox_ref_dn`, `H_sol_ox_dn`, `T_ref_oxide_dn` | upstream oxide | `OXIDES[OXIDE_DOWNSTREAM]` | downstream oxide transport |
+| `D_ox_ref_dn`, `E_D_ox_dn`, `K_ox_ref_dn`, `H_sol_ox_dn`, `K_ox_henry_ref_dn`, `H_sol_ox_henry_dn`, `T_ref_oxide_dn` | upstream oxide | `OXIDES[OXIDE_DOWNSTREAM]` | downstream oxide transport |
 | `f_pinhole_dn`, `f_crack_dn`, `f_gb_defect_dn`, `crack_thickness_factor_dn`, `gb_diffusivity_factor_dn` | upstream defects | `OXIDE_DEFECTS_DOWNSTREAM` | downstream oxide defects |
 | `k_diss_ref_dn`, `E_diss_dn`, `K_eq_ref_dn`, `H_eq_dn`, `T_ref_surface_dn` | upstream oxide | `OXIDES[OXIDE_DOWNSTREAM]['surface_kinetics']` | downstream oxide surface (Model 2) |
 | `downstream_recombination` | `'finite'` | `MODEL_OPTIONS` | `'instant'` = the Levels 1–6 boundary |

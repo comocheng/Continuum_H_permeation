@@ -20,9 +20,20 @@
 | Guo et al. (2025) | 316L diffusivity, solubility, permeability — the active study |
 | Fuerst et al. (2024) | Hastelloy N permeation data |
 | Schmidt et al. (1985) | Incoloy 802 (X40 NiCrAlTi 31/19) diffusivity and solubility |
-| Nemanic et al. (2023) | Cr₂O₃ transport properties |
-| Stover (1986) | Cr₂O₃ activation energies |
+| Nemanič et al. (2023), *IJHE* 48, 9723, doi:10.1016/j.ijhydene.2022.11.267 | Cr₂O₃ transport properties (Sieverts form) |
+| Stöver et al. (1986) | Cr₂O₃ activation energies |
 | Grant et al. (1988) | Surface dissociation rate constants |
+| Chen, Yu & Zheng (2010), *Sci. China Tech. Sci.* 53, 88, doi:10.1007/s11431-010-4112-3 | DFT: interstitial atomic H in Cr₂O₃; $E_D$ = 0.73 eV (70.3 kJ/mol) |
+
+## Species of hydrogen in Cr₂O₃ (the `K_ox` calibration, {doc}`caveats`)
+
+| Source | Finding |
+|---|---|
+| Stöver, Buchkremer & Hecker (1986), *Surf. Coat. Technol.* 28, 281, doi:10.1016/0257-8972(86)90085-X | permeation through chromia-scaled Cr; "the transport mechanism seems to be of an atomic nature" |
+| Tanaka, Ueda, Kawamura & Maruyama (2011), *ISIJ Int.* 51, 638, doi:10.2355/isijinternational.51.638 | flux through dense Cr₂O₃ ∝ $\sqrt{p_{H_2}}$, i.e. Sieverts |
+| Connétable, Young & Zhang (2025), *J. Phys. Chem. C*, doi:10.1021/acs.jpcc.5c02977 | DFT: H as H⁰/H⁺/H⁻; molecular H₂ negligible |
+| Strehlow & Savage (1974), *Nucl. Technol.* 22, 127, doi:10.13182/NT74-A16282 | oxidised metals: exponent above ½, attributed to defects |
+| Humrickhouse et al. (2012), INL/EXT-11-23265 | Incoloy 800H: exponent 0.85–1.05, read as surface-limited |
 | Zhu et al. (2021) | Grain size from EBSD |
 
 ## Sensitivity analysis methodology

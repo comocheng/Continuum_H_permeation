@@ -85,13 +85,14 @@ study is active.
 
 ## When to switch
 
-The active 316L study is metal-limited at its default operating point: the 48 nm
-Cr₂O₃ layer contributes `frac_oxide = 3.8e-4` of the resistance and `PRF ≈
-1.0002`. If you are investigating oxide or defect physics, that operating point
-will show you almost nothing.
+The active 316L study is oxide-limited at its default operating point at Level 5: the
+1 µm Cr₂O₃ layer carries `frac_oxide = 0.81` of the rate control and `PRF ≈ 3.5`.
+That rests on Model 1's equivalent Henry constant for the oxide, matched to the
+Sieverts-form data at a provisional $P_{cal} = 10^5$ Pa (see {doc}`../caveats`).
 
-To make the oxide matter, either increase `L_oxide`, lower the temperature toward
-the validated [473, 773] K window where the oxide is less permeable, or switch to
-a study whose oxide is a genuine barrier. See {doc}`../theory/equilibrium-models`
+To make the oxide matter more, increase `L_oxide`, lower the temperature toward the
+validated [473, 773] K window where the oxide is less permeable, or lower `P_upstream`,
+where a Henry oxide falls behind a Sieverts metal. To make it matter less, do the
+opposite, or switch to a study whose oxide is not a barrier. See {doc}`../theory/equilibrium-models`
 for why the oxide's permeability depends so strongly on which level you are
 running.
