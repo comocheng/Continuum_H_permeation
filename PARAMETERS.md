@@ -24,7 +24,7 @@ There are no trap or lattice-site-density parameters: hydrogen trapping does not
 
 | Parameter | Value | Units | Meaning |
 |---|---|---|---|
-| `D_ox_ref` | 7.8e-19 | m²/s | oxide diffusivity at `T_ref_oxide` |
+| `D_ox_ref` | 9.6e-19 | m²/s | oxide diffusivity at `T_ref_oxide` |
 | `E_D_ox` | 70434 | J/mol | oxide diffusion activation energy |
 | `K_ox_henry_ref` | 1.12e-3 | mol m⁻³ **Pa⁻¹** | oxide solubility, Henry form (Model 1). An equivalent constant, `K_ox_ref / sqrt(P_cal_henry)` with `P_cal_henry` = 1e5 Pa (the pressure of the Nemanič 2023 data), not a measurement; see docs/caveats.md |
 | `H_sol_ox_henry` | 163566 | J/mol | oxide heat of solution, Henry form (Model 1) |

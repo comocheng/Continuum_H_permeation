@@ -7,7 +7,7 @@ L_metal/L_oxide  0.001 / 1e-06 m
 [properties at T]
   D_metal                    2.363871e-10
   K_s_metal                  5.789261e-02
-  D_ox                       1.394877e-17
+  D_ox                       1.716771e-17
   K_ox                       9.072035e-01
 
 [L1 perfect metal] permeation_calc.calculate_simple_metal_flux
@@ -17,21 +17,21 @@ L_metal/L_oxide  0.001 / 1e-06 m
   permeability               1.368507e-11
 
 [L2a perfect oxide] oxide_permeation.molecular_diffusion_flux
-  flux                       1.265437e-06
-  R_oxide                    7.902410e+10
+  flux                       1.557461e-06
+  R_oxide                    6.420708e+10
 
 [L2b series] interface_solver.calculate_oxide_metal_system
-  flux                       1.172540e-06
-  P_interface                7.341104e+03
-  resistance_ratio           6.310965e+00
+  flux                       1.395508e-06
+  P_interface                1.039850e+04
+  resistance_ratio           4.308384e+00
   regime                     transition
 
 [L3 defective oxide] parallel_oxide_defect_paths.calculate_parallel_path_flux
-  flux_total                 1.228869e-06
-  flux_intact_contribution   1.149089e-06
-  flux_defect_contribution   7.978020e-08
-  PRF                        3.521610e+00
-  PRF_perfect                3.690790e+00
+  flux_total                 1.448553e-06
+  flux_intact_contribution   1.367598e-06
+  flux_defect_contribution   8.095523e-08
+  PRF                        2.987531e+00
+  PRF_perfect                3.101091e+00
 
 [L4 microstructure] defective_metal.calculate_gb_enhanced_diffusivity
   D_bulk                     2.363871e-10
@@ -50,42 +50,42 @@ L_metal/L_oxide  0.001 / 1e-06 m
   rate_limiting              metal
 
 [permeability tiers] calculations.permeability
-  tier 1 Phi_oxide           1.265437e-17  mol/m/s/Pa
+  tier 1 Phi_oxide           1.557461e-17  mol/m/s/Pa
   tier 1 Phi_metal           1.368507e-11  mol/m/s/Pa^0.5
   Model 1 has no tier 3: the two units above are not commensurable.
   tier 2 Phi_ox_eff/Phi_ox   1.009000   (f_crack=0.001, f_gb_defect=0)
   tier 2 Phi_ox_eff/Phi_ox   1.009000   (f_crack=0, f_gb_defect=0.001)
   tier 2 Phi_ox_eff/Phi_ox   1.180000   (f_crack=0.01, f_gb_defect=0.01)
-  Model 1 bilayer closed form 1.172540e-06  mol/m2/s
-  Model 1 bilayer brentq      1.172540e-06  mol/m2/s
-  relative difference         0.000e+00
-  tier 3 Phi_transport       3.099374e-12  mol/m/s/Pa^0.5
-  Model 2 eta_surf           0.999108
-  tier 4 Phi_app             3.096608e-12
-  Phi_transport * eta_surf   3.096608e-12  (must equal Phi_app)
-  old unweighted harmonic    4.000493e-15
-  understated by             775x
+  Model 1 bilayer closed form 1.395508e-06  mol/m2/s
+  Model 1 bilayer brentq      1.395508e-06  mol/m2/s
+  relative difference         1.110e-16
+  tier 3 Phi_transport       3.625328e-12  mol/m/s/Pa^0.5
+  Model 2 eta_surf           0.998956
+  tier 4 Phi_app             3.621545e-12
+  Phi_transport * eta_surf   3.621545e-12  (must equal Phi_app)
+  old unweighted harmonic    4.923351e-15
+  understated by             736x
 
 [L5 canonical wrapper] sensitivity.level5_model_wrapper on its DEFAULT_PARAMS
   D_eff                      2.363898e-10
   D_metal                    2.363871e-10
   D_modification             1.000011e+00
-  D_ox                       1.394877e-17
+  D_ox                       1.716771e-17
   K_ox                       9.072035e-01
   K_s_metal                  5.789261e-02
-  PRF                        3.521643e+00
-  P_interface                7.340958e+03
-  defect_enhancement         1.048041e+00
-  flux                       1.228872e-06
+  PRF                        2.987558e+00
+  P_interface                1.039831e+04
+  defect_enhancement         1.038012e+00
+  flux                       1.448557e-06
   flux_bare_metal            4.327648e-06
-  flux_defect                7.978105e-08
-  flux_intact                1.149091e-06
-  frac_defect                6.492219e-02
-  frac_metal                 1.278984e-01
-  frac_oxide                 8.071794e-01
+  flux_defect                8.095610e-08
+  flux_intact                1.367601e-06
+  frac_defect                5.588741e-02
+  frac_metal                 1.778501e-01
+  frac_oxide                 7.662625e-01
   modification_factor        1.000011e+00
-  permeability               3.889920e-12
-  permeance                  3.886034e-09
+  permeability               4.585320e-12
+  permeance                  4.580739e-09
   regime                     oxide
   temperature                8.730000e+02
 
@@ -93,25 +93,25 @@ L_metal/L_oxide  0.001 / 1e-06 m
   D_eff                      2.363898e-10
   D_metal                    2.363871e-10
   D_modification             1.000011e+00
-  D_ox                       1.394877e-17
+  D_ox                       1.716771e-17
   K_eq                       2.798918e-05
   K_eq_metal                 3.349488e-03
   K_ox                       2.868829e+02
   K_s_metal                  5.789261e-02
   PRF                        nan
-  P_interface                4.972673e+03
-  Phi_transport              3.099382e-12
-  eta_surf                   9.856117e-01
-  flux                       9.860237e-07
-  flux_defect                4.028123e-08
-  flux_intact                9.457425e-07
-  frac_metal                 2.422405e-01
-  frac_oxide                 7.391910e-01
-  frac_surface               1.856848e-02
+  P_interface                6.770878e+03
+  Phi_transport              3.625339e-12
+  eta_surf                   9.832408e-01
+  flux                       1.145328e-06
+  flux_defect                4.175662e-08
+  flux_intact                1.103572e-06
+  frac_metal                 2.770415e-01
+  frac_oxide                 7.026682e-01
+  frac_surface               2.029028e-02
   k_diss                     2.370190e-09
   k_diss_metal               2.498430e-10
-  permeability               3.121199e-12
-  permeance                  3.118081e-09
+  permeability               3.625467e-12
+  permeance                  3.621846e-09
   regime                     oxide
   temperature                8.730000e+02
-  theta                      6.224884e-01
+  theta                      6.219223e-01

@@ -127,7 +127,7 @@ SUGGESTED_RANGES_LEVEL5 = {
   
 
     # Oxide transport (Cr2O3_sample4)
-    'D_ox_ref':     [7.800e-21, 7.800e-17],
+    'D_ox_ref':     [9.600e-21, 9.600e-17],
     'E_D_ox':       [69000, 71000],
     # Model 1 oxide solubility is the equivalent Henry constant: the Sieverts range
     # divided by sqrt(P_cal), for a calibration pressure anywhere in 1e3-1e5 Pa.
@@ -209,7 +209,7 @@ def _sa_ranges_with(base, overrides):
 
 # thick, slow oxide -> the oxide is the bottleneck
 _SA_SLOW_OXIDE    = {'oxide_thickness': [1e-7, 1e-5],
-                     'D_ox_ref':        [7.8e-21, 7.8e-20]}
+                     'D_ox_ref':        [9.6e-21, 9.6e-20]}
 
 # thin, fast metal -> the metal is NOT limiting
 _SA_FAST_METAL    = {'metal_thickness': [5e-5, 5e-4],
@@ -293,7 +293,7 @@ REGIME_PRESETS_TWO_SIDED = {
                                   {**_mirror_dn(_SA_DEFECTS_OFF), **_SA_FAST_METAL,
                                    'P_upstream': [1e3, 1e7],
                                    'oxide_thickness_dn': [1e-9, 1e-8],
-                                   'D_ox_ref_dn': [7.8e-18, 7.8e-17],
+                                   'D_ox_ref_dn': [9.6e-18, 9.6e-17],
                                    'k_diss_ref_dn': [9.487e-14, 9.487e-11]}),
 }
 
@@ -363,7 +363,7 @@ OXIDES = {
         'Cr2O3_sample4': {
         # ---- Reference conditions ----
         'T_ref':       673,        # K (400 °C)
-        'D_ox_ref':    7.800e-19,  # m²/s 
+        'D_ox_ref':    9.600e-19,  # m²/s  Nemanič 2023 Table 3, Sample 4 (48 nm), as Phi_ox_ref and K_ox_ref
         'K_ox_ref':    0.35417,      # mol/m³/Pa^0.5 
         # ---- Activation energies ----
         'E_D_ox':      70434,      # J/mol (0.73 eV; DFT, Chen et al. 2010) 
@@ -389,7 +389,7 @@ OXIDES = {
         'K_ox_0':      1.757e+12,   # mol/m³/Pa^0.5
 
         # ---- Permeability at T_ref (Sieverts, Pa^0.5) ----
-        'Phi_ox_ref':  3.4e-19,  # mol/m/s/Pa^0.5
+        'Phi_ox_ref':  3.4e-19,  # mol/m/s/Pa^0.5  = D_ox_ref * K_ox_ref
         'Q_p_ox_J_per_mol': 234000,
 
 
