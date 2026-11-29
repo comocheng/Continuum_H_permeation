@@ -18,8 +18,9 @@ chapter.
 
 **What it cannot tell you.** The metal beneath every path is still a perfect lattice:
 no grain-boundary enhancement, a diffusivity that is a pure material constant.
-For the active study the metal still carries about 14% of the rate control on the
-intact path (the oxide carries the rest), so the crude metal is not negligible. {doc}`level4-microstructure` addresses it. Dissociation is also still
+For the active study the metal carries only about 0.06% of the rate control on the
+intact path (the oxide carries the rest), but it carries the pinhole paths, which pass
+41% of the flux, so the crude metal still matters. {doc}`level4-microstructure` addresses it. Dissociation is also still
 infinitely fast, which {doc}`level6-surface-kinetics` addresses.
 
 ## At a glance
@@ -95,25 +96,25 @@ configured 2% and varying only the intact oxide thickness:
 
 | $L_{ox}$ | $j_{\text{defect}}/j_{\text{intact}}$ | defect share of flux | $\eta$ | PRF | PRF if perfect |
 |---|---|---|---|---|---|
-| 1 µm (as configured) | 3.402 | 6.49% | 1.0480 | 3.522 | 3.691 |
-| 48 µm (×48) | 87.06 | 63.99% | 2.721 | 60.33 | 164.2 |
-| 4.8 mm (×4800) | 8213 | 99.41% | 165.2 | 99.35 | 16415 |
+| 1 µm (as configured) | 33.62 | 40.69% | 1.652 | 34.81 | 57.52 |
+| 48 µm (×48) | 1385 | 96.58% | 28.68 | 96.23 | 2760 |
+| 4.8 mm (×4800) | 1.380×10⁵ | 99.96% | 2761 | 99.96 | 2.76×10⁵ |
 
 Read the third column against the fact that the defects occupy **2% of the area in every
-row**. At the configured thickness they carry 6.5% of the flux, about three times their
-area share. At 48 µm they carry 64%, and at 4.8 mm 99.4%: the coating has become a sieve
+row**. At the configured thickness they already carry 41% of the flux, twenty times their
+area share. At 48 µm they carry 97%, and at 4.8 mm 99.96%: the coating has become a sieve
 whose PRF can never exceed about 100, set by the 1% of pinholes.
 
 ```{important}
 **Defect leverage is a property of the barrier, not of the defects.** The reason 2% of
-the area can carry 64% of the flux is that the intact path is good at its job; the defect
+the area can carry 41% of the flux is that the intact path is good at its job; the defect
 path wins by comparison. When the intact oxide is more permeable than the metal
 underneath it there is nothing for a defect to short-circuit, and
-$j_{\text{defect}} \approx j_{\text{intact}}$. The active study's 1 µm layer passes 3.4×
-less than the metal alone, so the defects have some leverage, but not much.
+$j_{\text{defect}} \approx j_{\text{intact}}$. The active study's 1 µm layer passes 58×
+less than the metal alone, so the defects have real leverage.
 
-So for the active study, Level 3 changes the answer modestly: $\eta = 1.048$, and PRF
-falls from a perfect-coating 3.691 to an achieved 3.522. **That is a statement about this
+So for the active study, Level 3 changes the answer substantially: $\eta = 1.652$, and PRF
+falls from a perfect-coating 57.5 to an achieved 34.8. **That is a statement about this
 operating point, not about defects in general**, and it rests on a calibrated, not measured, oxide
 constant: the Model 1 `K_ox` is an equivalent Henry constant matched to Sieverts-form data
 at $P_{cal} = 10^5$ Pa (see {doc}`../caveats`). A calibration at a lower pressure makes
@@ -122,8 +123,8 @@ the intact oxide a better barrier and gives the defects more leverage.
 
 The last two columns separate two different questions. `PRF_perfect` is what the coating
 *could* deliver if it were flawless; `PRF` is what it actually delivers. At 4.8 mm the
-defects cost 99.4% of the achievable protection (99 against 16,415); even at 48 µm they
-cost 63% (60 against 164). That is the regime where defect control is worth engineering
+defects cost almost all of the achievable protection (100 against 276,000); at 48 µm they
+cost 97% (96 against 2,760); even at the configured 1 µm they cost 40% (35 against 58). That is the regime where defect control is worth engineering
 effort.
 
 ### Permeation Reduction Factor
@@ -161,14 +162,14 @@ modified. Writing three physical models would triple the surface area for a bug 
 guarantee they drift apart; re-running the Level 2 solve with one property changed keeps
 exactly one series solver in the codebase.
 
-**Why the regime label is hierarchical.** `regime` reads `transition`: tier 1
-resolved to `transition` (resistance ratio 6.3, below the threshold of 10) rather than
-`oxide_limited`, so the defect-versus-intact comparison was **never applied** — that
-test only subdivides an oxide-limited wall. At 48 µm tier 1 does resolve to
-`oxide_limited`, and the label becomes `oxide_limited/defect_limited`. This is intended, and
-{py:mod}`calculations.classify_regime` explains why, but it means a reader looking for a
-defect verdict in `regime` will not find one for this study. The answer is in
-`dominant_path`, which reports `intact_oxide`.
+**Why the regime label is hierarchical.** `regime` reads `oxide_limited`: tier 1
+resolved to `oxide_limited` (resistance ratio 1.7×10³, far above the threshold of 10), so
+the defect-versus-intact comparison was applied, and the intact area still carries the
+larger share (59% against 41%). At 48 µm the defects carry 97% and the label becomes
+`defect_limited`. The comparison only ever subdivides an oxide-limited wall; below that
+threshold a reader looking for a defect verdict in `regime` will not find one, which
+{py:mod}`calculations.classify_regime` explains. `dominant_path` reports `intact_oxide`
+here.
 
 **Why both `PRF` and `PRF_perfect` are returned.** One number cannot answer both "is
 this coating worth having" and "how much is the defect population costing me". Returning
@@ -180,7 +181,7 @@ the pair makes the attribution explicit instead of leaving it to be reconstructe
 |---|---|---|
 | $J_{\text{total}}$ equals the area-weighted sum | exact | `check_equations.py` — *L3: J_total = sum* |
 | contributions sum to the total | exact | *L3: contributions sum* |
-| $f_{\text{defect}} \to 0$ recovers Level 2b | `1.172540e-06` both | *L3 → L2b* |
+| $f_{\text{defect}} \to 0$ recovers Level 2b | `7.523759e-08` both | *L3 → L2b* |
 | component fractions sum to the declared total | $0.01 + 0.005 + 0.005 = 0.02$ | `worked_values.py` |
 | $\eta \ge 1$ whenever $j_{\text{defect}} \ge j_{\text{intact}}$ | monotone | holds across all three thicknesses |
 
@@ -209,16 +210,16 @@ Regenerated by `docs/_tools/worked_values.py`.
 ```
 
 ```text
-flux_total                  1.228869e-06  mol/m²/s
-flux_intact_contribution    1.149089e-06     (area-weighted)
-flux_defect_contribution    7.978020e-08     (area-weighted)
-flux_intact_per_area        1.172540e-06
-flux_defect_per_area        3.989010e-06
-defect_enhancement_factor   1.048041
+flux_total                  1.243200e-07  mol/m²/s
+flux_intact_contribution    7.373283e-08     (area-weighted)
+flux_defect_contribution    5.058720e-08     (area-weighted)
+flux_intact_per_area        7.523759e-08
+flux_defect_per_area        2.529360e-06
+defect_enhancement_factor   1.652366
 dominant_path               intact_oxide
-PRF                         3.521610
-PRF_perfect                 3.690790
-regime                      transition
+PRF                         3.481014e+01
+PRF_perfect                 5.751910e+01
+regime                      oxide_limited
 ```
 
 ## Level 4 metal underneath

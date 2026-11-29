@@ -99,8 +99,8 @@ Sweeping $P_{up}$ over five decades ($10^2$ to $10^7$ Pa) on a pristine Model 1 
 
 | control | $J L/\Delta\sqrt{P}$ | $J L/\Delta P$ |
 |---|---|---|
-| metal-limited ($D_{ox}\times10^4$) | 1.36e-11 → 1.37e-11 (1%) | 1.4e-12 → 4.3e-15 (2.5 decades) |
-| oxide-limited ($D_{ox}\times10^{-2}$) | 1.3e-15 → 4.0e-13 (**2.5 decades**) | **1.27e-16, constant** |
+| metal-limited ($D_{ox}\times10^5$) | 1.36e-11 → 1.37e-11 (1%) | 1.4e-12 → 4.3e-15 (2.5 decades) |
+| oxide-limited ($D_{ox}\times10^{-2}$) | 7.5e-17 → 2.4e-14 (**2.5 decades**) | **7.53e-18, constant** |
 
 Neither normalisation works for both, because the wall's effective $n$ slides
 between 1/2 and 1 as control passes between the layers.
@@ -261,14 +261,14 @@ interface pressure.
 |---|---|
 | 3.4 | 1.005 |
 | 3.4e2 | 1.68 |
-| 1.1e3 (default) | **3.69** |
+| 1.8e4 (default) | **57.5** |
 | 3.4e4 | ~1e2 |
 | 3.4e6 | up to 1.07e4 |
 
 Lumping is accurate to 0.5% at $R_{ox}/R_m = 3.4$ and degrades as the oxide takes
 over, which is exactly where oxide defects become the interesting lever. The default
-operating point is already past that: the oxide carries most of the rate control and a
-lumped pinhole overstates the flux 3.7×. (That rests on Model 1's equivalent Henry
+operating point is far past that: the oxide carries almost all of the intact path's rate
+control and a lumped pinhole overstates the flux 58×. (That rests on Model 1's equivalent Henry
 `K_ox`, matched to Sieverts-form data at $P_{cal} = 10^5$ Pa; see
 {doc}`../caveats`.) So the coupled case ships with
 its validity condition attached, separately from the oxide-only closed form above.

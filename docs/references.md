@@ -34,6 +34,18 @@
 | Connétable, Young & Zhang (2025), *J. Phys. Chem. C*, doi:10.1021/acs.jpcc.5c02977 | DFT: H as H⁰/H⁺/H⁻; molecular H₂ negligible |
 | Strehlow & Savage (1974), *Nucl. Technol.* 22, 127, doi:10.13182/NT74-A16282 | oxidised metals: exponent above ½, attributed to defects |
 | Humrickhouse et al. (2012), INL/EXT-11-23265 | Incoloy 800H: exponent 0.85–1.05, read as surface-limited |
+
+## Temperature dependence of Cr₂O₃ permeability (the oxide's $Q_p$)
+
+| Source | Finding |
+|---|---|
+| Nemanič et al. (2023), Table 3 | Sample 4: $\Phi_{ox}$ = 3.4e-19 mol H₂ m⁻¹ s⁻¹ Pa⁻⁰·⁵, $D_{ox}$ = 9.6e-19 m²/s at 673 K — the anchor |
+| Tanaka et al. (2011) | dense Cr₂O₃ scale, 1273 K: 2.1–3.5e-13 mol H₂ m⁻¹ s⁻¹ Pa⁻⁰·⁵; with Nemanič gives $Q_p$ ≈ 160 kJ/mol |
+| He et al. (2014), *Fusion Eng. Des.* 89, 35, doi:10.1016/j.fusengdes.2013.11.005 | 366 nm MOCVD Cr₂O₃ on 316L: PRF 117/58/42/24 at 823–973 K; n ≈ 1 → 0.6–0.8 — the 873 K check |
+| Stöver et al. (1986) | oxidised Cr, 973–1173 K: apparent $Q_p$ 100–234 kJ/mol depending on oxide damage |
+| Kurokawa et al. (2004), *J. Electrochem. Soc.* 151, A1264, doi:10.1149/1.1767349 | growing Cr₂O₃/spinel scale on Fe-16Cr at 1073 K: ~1e-13 mol m⁻¹ s⁻¹ Pa⁻⁰·⁵ (abstract), 3–7× above the 160 kJ/mol fit |
+| Buchkremer et al. (1984), *Nucl. Technol.* 66, 550, doi:10.13182/NT84-A33477 | steam-oxidised Incoloy 800: $Q_p$ ≈ 150 kJ/mol, n = 1 (abstract) |
+| Luo, Liu & Li (2022), *J. Phys. Chem. C* 126, 9059, doi:10.1021/acs.jpcc.2c02607 | DFT, Cr₂O₃(001): H₂ dissociation barrier 0.79 eV; 2 OH state −0.49 eV/H₂ — scale for Model 2's oxide surface kinetics |
 | Zhu et al. (2021) | Grain size from EBSD |
 
 ## Sensitivity analysis methodology

@@ -91,6 +91,11 @@ overrides the geometry.
       read as the "almost undamaged" limit). It overshoots Tanaka 2011 (1273 K) 500x and gives a
       PRF of ~3 where He 2014 measured 58 (316L, 873 K). Now 160 kJ/mol, a two-point fit through
       Nemanič 2023 (673 K) and Tanaka 2011 (1273 K): `H_sol_ox` = 89566 J/mol.
+- [ ] **Oxide surface kinetics are not Cr₂O₃ data.** `k_diss_ref`/`E_diss` come from Grant 1988
+      (oxidised 316 steel) and `K_eq_ref`/`H_eq` are placeholders. DFT on Cr₂O₃(001) (Luo et al.
+      2022, doi:10.1021/acs.jpcc.2c02607) gives a 0.79 eV (76 kJ/mol) dissociation barrier and a
+      −0.49 eV/H₂ hydroxyl state, which could bound E_diss and H_eq. Matters because the measured
+      exponents (n ≈ 1 at 673-823 K) say the surface step limits the flux near 873 K.
 - [ ] **Oxide data window.** `temperature_range` stays [473, 773] (the Nemanič/Stöver window), so
       873 K still warns, although the Q_p fit spans 673-1273 K. Decide whether to widen it.
 

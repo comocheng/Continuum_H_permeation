@@ -140,11 +140,11 @@ Combining surface kinetics with the defective oxide and defective metal gives
 the most complete configuration available:
 
 ```text
-flux               9.860237e-07  mol/m²/s
-theta              0.622488
-frac_surface       1.856848e-02
-frac_oxide         7.391910e-01
-frac_metal         2.422405e-01
+flux               8.824379e-08  mol/m²/s
+theta              0.625627
+frac_surface       4.135716e-02
+frac_oxide         8.664089e-01
+frac_metal         9.223392e-02
 sum                1.000000000
 regime             oxide
 PRF                nan
@@ -154,16 +154,19 @@ K_eq    (oxide)    2.798918e-05
 K_eq_metal         3.349488e-03
 ```
 
-Against Level 5's `1.228872e-06`, surface kinetics cut the flux by **20%** here — a
-factor of 1.25. `regime` is **`oxide`**, as it is at Level 5 on the same wall; the
-surface takes only 1.9% of the rate control. Note the two separate kinetic pairs as
+Against Level 5's `1.243205e-07`, the Level 6 wall passes **29%** less here — a
+factor of 1.41. `regime` is **`oxide`**, as it is at Level 5 on the same wall; the
+oxide surface takes only 4.1% of the rate control. Most of the gap comes from the bare
+metal exposed at the pinholes, which carry 41% of Level 5's flux: making the metal-surface
+kinetics 1000× faster brings Level 5L6 to `1.208839e-07`, close to Level 5, while making
+the oxide surface 1000× faster changes the flux by only 0.2%. Note the two separate kinetic pairs as
 well — the oxide surface and the bare metal exposed at pinholes have their own
 constants, as {doc}`equilibrium-models` describes.
 
 ```{important}
 **The two models now agree on the controlling step, but that is a calibration choice,
-not a convergence.** `frac_oxide` is `8.071794e-01` at Level 5 and `7.391910e-01` at
-Level 5L6. Before the oxide solubility was split, Level 5 read the Sieverts-calibrated
+not a convergence.** `frac_oxide` is `5.927281e-01` at Level 5 and `8.664089e-01` at
+Level 5L6 (whose fractions have no separate defect term). Before the oxide solubility was split, Level 5 read the Sieverts-calibrated
 `K_ox` as a Henry constant, its oxide came out about 316× more permeable at 1 bar, and
 `frac_oxide` jumped by a factor of 140 between the two models.
 

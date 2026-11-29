@@ -20,9 +20,9 @@ Source: {doc}`getting-started`
 
 ```{warning}
 **Level 5 and Level 5L6 now agree at 1 bar, and only there.**
-With the 1 µm Cr₂O₃ layer on 316L at 873 K and 1 bar, Level 5 gives `frac_oxide = 0.81`
-and `PRF ≈ 3.5`, and the Level 6 family gives `frac_oxide = 0.74`: both say the oxide
-controls the wall. That agreement is built in. Model 1's oxide constant is an *equivalent*
+With the 1 µm Cr₂O₃ layer on 316L at 873 K and 1 bar, Level 5 gives `frac_oxide = 0.59`
+(with the defect bypass at 0.41) and `PRF ≈ 35`, and the Level 6 family gives
+`frac_oxide = 0.87`: both say the oxide controls the wall. That agreement is built in. Model 1's oxide constant is an *equivalent*
 Henry constant, matched to the Sieverts data at $P_{cal} = 10^5$ Pa, the pressure the data were
 taken at (see the `K_ox` section below), so the two oxide fluxes agree at 1 bar by construction.
 
@@ -126,8 +126,12 @@ carries one of each:
 | Henry, $C = K_{ox}P$ | 1 (L2–L5, two-sided `model=1`) | `K_ox_henry_ref`, `H_sol_ox_henry` | mol m⁻³ Pa⁻¹ |
 | Sieverts, $C = K_{ox}\sqrt{P}$ | 2 (L6 family, two-sided `model=2`) | `K_ox_ref`, `H_sol_ox` | mol m⁻³ Pa⁻⁰·⁵ |
 
-**Only the Sieverts pair is a fit to data.** The Cr₂O₃ data (Nemanič et al. 2023; Stöver
-et al. 1986) are permeation measurements reduced in Sieverts form. Stöver et al. report that
+**Only the Sieverts pair is a fit to data.** The Cr₂O₃ data are permeation measurements
+reduced in Sieverts form: $D_{ox}$, $K_{ox}$ and $\Phi_{ox}$ at 673 K from Nemanič et al.
+2023 (Table 3, Sample 4), and the activation energy $Q_p$ = 160 kJ/mol from a two-point fit
+through that value and Tanaka et al. 2011 at 1273 K. (Stöver et al. 1986 report apparent
+activation energies of 100–234 kJ/mol for oxidised Cr; the configuration used to take the
+234 kJ/mol maximum, which overshoots Tanaka 500×.) Stöver et al. report that
 "the transport mechanism seems to be of an atomic nature". Tanaka et al. (2011) measure a
 ½-power pressure dependence through dense Cr₂O₃. DFT (Chen et al. 2010; Connétable et al.
 2025) finds interstitial atomic H, with molecular H₂ negligible. No measured solubility of
