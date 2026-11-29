@@ -269,7 +269,7 @@ Lumping is accurate to 0.5% at $R_{ox}/R_m = 3.4$ and degrades as the oxide take
 over, which is exactly where oxide defects become the interesting lever. The default
 operating point is already past that: the oxide carries most of the rate control and a
 lumped pinhole overstates the flux 3.7×. (That rests on Model 1's equivalent Henry
-`K_ox`, matched to Sieverts-form data at $P_{cal} = 10^5$ Pa and provisional; see
+`K_ox`, matched to Sieverts-form data at $P_{cal} = 10^5$ Pa; see
 {doc}`../caveats`.) So the coupled case ships with
 its validity condition attached, separately from the oxide-only closed form above.
 

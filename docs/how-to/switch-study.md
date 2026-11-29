@@ -88,7 +88,7 @@ study is active.
 The active 316L study is oxide-limited at its default operating point at Level 5: the
 1 µm Cr₂O₃ layer carries `frac_oxide = 0.81` of the rate control and `PRF ≈ 3.5`.
 That rests on Model 1's equivalent Henry constant for the oxide, matched to the
-Sieverts-form data at a provisional $P_{cal} = 10^5$ Pa (see {doc}`../caveats`).
+Sieverts-form data at $P_{cal} = 10^5$ Pa (see {doc}`../caveats`).
 
 To make the oxide matter more, increase `L_oxide`, lower the temperature toward the
 validated [473, 773] K window where the oxide is less permeable, or lower `P_upstream`,

@@ -172,8 +172,8 @@ the Sieverts-form data at $P_{cal} = 10^5$ Pa, so the two oxides pass the same f
 1 bar by construction. Away from 1 bar they part again: the Henry oxide's flux scales
 as $P$, the Sieverts oxide's as $\sqrt{P}$. The difference between L5 and L5L6 still
 mixes a change of surface model with a change of oxide sorption law, so it is still not
-a measurement of what surface kinetics cost (compare L1 with L1+L6 for that). The
-calibration pressure is provisional; see {doc}`../caveats`.
+a measurement of what surface kinetics cost (compare L1 with L1+L6 for that). At any
+other pressure the two models part; see {doc}`../caveats`.
 ```
 
 `PRF` is `nan` from this wrapper at default parameters. Use the Level 5 value

@@ -215,8 +215,8 @@ $D_{\text{eff}}K_s$. The number reads oxide-controlled, just as `regime` does. I
 not a material constant; see {doc}`permeability`.
 
 The oxide's `K_ox` here is Model 1's equivalent Henry constant, matched to the
-Sieverts-form data at $P_{cal} = 10^5$ Pa; the calibration pressure is provisional
-(see {doc}`../caveats`), and these numbers move with it.
+Sieverts-form data at $P_{cal} = 10^5$ Pa, the pressure of the data (see
+{doc}`../caveats`); these numbers move with that calibration.
 
 ```{note}
 An earlier version of this block was computed at a **48 nm** coating, where the oxide

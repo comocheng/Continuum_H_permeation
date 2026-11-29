@@ -389,8 +389,10 @@ OXIDES = {
         # of H2 in Cr2O3 has been measured: the data are Sieverts-form, and Stover 1986
         # and Tanaka 2011 find atomic transport. So this is an EQUIVALENT Henry constant,
         # matched to the Sieverts permeability at P_cal_henry, where the two oxide fluxes
-        # agree (D_ox is shared, so the match is made on K). PROVISIONAL: the pressure of
-        # the source measurements is not yet checked; read it from Nemanic 2023 and set it.
+        # agree (D_ox is shared, so the match is made on K). P_cal is the pressure of the
+        # source data: Nemanic 2023 derived the oxide permeability from the flux at ~1 bar
+        # (their Eq. 1, Table 3); oxidised Cr there shows j linear in p, attributed to
+        # surface reactions.
         'P_cal_henry':    1e5,                       # Pa
         'K_ox_henry_ref': 0.35417 / 1e5**0.5,        # mol/m³/Pa  (= 1.12e-3)
         'H_sol_ox_henry': 163566,                    # J/mol, as the Sieverts fit

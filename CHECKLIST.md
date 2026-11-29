@@ -82,11 +82,14 @@ overrides the geometry.
       have. A spreading-resistance model (pinhole radius r_p) is the next step if those walls matter.
 - [x] **One K_ox for two oxides.** Split (branch `split-oxide-solubility`): Model 1 reads
       `K_ox_henry_ref`/`H_sol_ox_henry`, Model 2 reads `K_ox_ref`/`H_sol_ox`, on both faces.
-- [ ] **Check the Henry calibration pressure.** `P_cal_henry` = 1e5 Pa is provisional. Read the
-      upstream pressure range and the measured pressure exponent of oxidised Cr in Nemanič et
-      al. 2023 (open access, doi:10.1016/j.ijhydene.2022.11.267), and set `P_cal_henry` and
-      `K_ox_henry_ref` in all three studies. Also trace `D_ox_ref` = 7.8e-19 m²/s: it is not
-      Chen 2010's value (6e-15 m²/s at 673 K), and `D_ox_ref*K_ox_ref` = 2.8e-19 ≠ `Phi_ox_ref` = 3.4e-19.
+- [x] **Check the Henry calibration pressure.** Nemanič et al. 2023 derived the oxide
+      permeability from the ~1 bar flux (Eq. 1, Table 3), so `P_cal_henry` = 1e5 Pa is right.
+- [ ] **`D_ox_ref` is from the wrong sample.** 7.8e-19 m²/s is Sample 3 in Nemanič 2023 Table 3;
+      `Phi_ox_ref` = 3.4e-19, `K_ox_ref` = 0.354, `D_ox_0` and `sample_thickness` = 48 nm are
+      all Sample 4, whose D is 9.6e-19. Pick one sample (3: Phi 7.0e-20, D 7.8e-19, 28 nm,
+      PRF 3900; 4: Phi 3.4e-19, D 9.6e-19, 48 nm, PRF 915) and make the entry consistent.
+- [ ] **Verify `H_sol_ox` = Q_p − E_D = 234 − 70.4 kJ/mol.** Q_p is attributed to Stöver 1986,
+      not yet read. Nemanič 2023 gives no temperature dependence for the oxide.
 
 ## Known defects, not yet scheduled
 

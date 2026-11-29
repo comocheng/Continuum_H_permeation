@@ -247,8 +247,8 @@ Level 5.
 This `K_ox` is not a measured molecular solubility; none exists for H₂ in Cr₂O₃. It is
 an *equivalent* Henry constant, matched to the Sieverts-form data at
 $P_{cal} = 10^5$ Pa ($K_{ox}^{H} = K_{ox}^{S}/\sqrt{P_{cal}}$), so that at 1 bar this
-oxide-alone flux equals the Sieverts one. The calibration pressure is provisional; see
-{doc}`../caveats`.
+oxide-alone flux equals the Sieverts one. 1 bar is the pressure the oxide data were
+taken at; see {doc}`../caveats`.
 
 Level 2b, the series wall:
 

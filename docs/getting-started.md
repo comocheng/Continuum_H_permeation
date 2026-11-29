@@ -78,7 +78,7 @@ of the rate control; and the coating reduces the flux by a factor of 3.5. Level 
 which dissociates at the gas/oxide surface and sends atomic H through the oxide, is
 oxide-limited at the same operating point too. The agreement is partly built in:
 Level 5's oxide constant is an *equivalent* Henry constant, matched to the
-Sieverts-form data at a provisional $P_{cal} = 10^5$ Pa (see {doc}`caveats`). See
+Sieverts-form data at $P_{cal} = 10^5$ Pa, the pressure the data were taken at (see {doc}`caveats`). See
 {doc}`theory/equilibrium-models`.
 
 ## Read these caveats before trusting a number

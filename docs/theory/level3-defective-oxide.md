@@ -114,7 +114,7 @@ less than the metal alone, so the defects have some leverage, but not much.
 
 So for the active study, Level 3 changes the answer modestly: $\eta = 1.048$, and PRF
 falls from a perfect-coating 3.691 to an achieved 3.522. **That is a statement about this
-operating point, not about defects in general**, and it rests on a provisional oxide
+operating point, not about defects in general**, and it rests on a calibrated, not measured, oxide
 constant: the Model 1 `K_ox` is an equivalent Henry constant matched to Sieverts-form data
 at $P_{cal} = 10^5$ Pa (see {doc}`../caveats`). A calibration at a lower pressure makes
 the intact oxide a better barrier and gives the defects more leverage.

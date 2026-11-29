@@ -23,8 +23,8 @@ Source: {doc}`getting-started`
 With the 1 µm Cr₂O₃ layer on 316L at 873 K and 1 bar, Level 5 gives `frac_oxide = 0.81`
 and `PRF ≈ 3.5`, and the Level 6 family gives `frac_oxide = 0.74`: both say the oxide
 controls the wall. That agreement is built in. Model 1's oxide constant is an *equivalent*
-Henry constant, matched to the Sieverts data at $P_{cal} = 10^5$ Pa (see the `K_ox` section
-below), so the two oxide fluxes agree at 1 bar by construction.
+Henry constant, matched to the Sieverts data at $P_{cal} = 10^5$ Pa, the pressure the data were
+taken at (see the `K_ox` section below), so the two oxide fluxes agree at 1 bar by construction.
 
 Away from 1 bar they part company. The Henry oxide flux scales as $P$ and the Sieverts
 one as $\sqrt{P}$, so Model 1's oxide is $\sqrt{P/P_{cal}}$ times as permeable as Model 2's:
@@ -131,9 +131,10 @@ et al. 1986) are permeation measurements reduced in Sieverts form. Stöver et al
 "the transport mechanism seems to be of an atomic nature". Tanaka et al. (2011) measure a
 ½-power pressure dependence through dense Cr₂O₃. DFT (Chen et al. 2010; Connétable et al.
 2025) finds interstitial atomic H, with molecular H₂ negligible. No measured solubility of
-molecular H₂ in Cr₂O₃ was found. Where chromia-scaled alloys show flux linear in $P$
-(Strehlow & Savage 1974; the INL Incoloy 800H data), the authors attribute it to surface
-kinetics or to defects, not to molecular dissolution.
+molecular H₂ in Cr₂O₃ was found. Where oxidised Cr or chromia-scaled alloys show flux
+linear in $P$ (Nemanič et al. 2023, Fig. 5; Strehlow & Savage 1974; the INL Incoloy 800H data),
+the authors attribute it to surface reactions or to defects, not to molecular dissolution.
+In this model's terms that is Model 2 with a slow surface step.
 
 So the Henry pair is an **equivalent** constant. It is chosen so that Model 1's intact oxide
 passes the same flux as the Sieverts fit at a calibration pressure $P_{cal}$:
@@ -144,11 +145,13 @@ $$K^{H}_{ox,\mathrm{ref}} = \frac{K^{S}_{ox,\mathrm{ref}}}{\sqrt{P_{cal}}}, \qqu
 $D_{ox}$ is shared, and only $D_{ox}K_{ox}$ enters a steady-state flux, so matching $K$
 matches the permeability at every temperature.
 
-**$P_{cal}$ is provisional.** It is set to $10^5$ Pa, which gives
-$K^{H}_{ox,\mathrm{ref}} = 1.12\times10^{-3}$ mol m⁻³ Pa⁻¹ at 673 K. The pressure of the
-Nemanič measurements has not yet been checked against the paper. A calibration at
-$10^3$ Pa would make the Model 1 oxide 10× more permeable. The Level 5 SA range for
-`K_ox_henry_ref` spans $P_{cal}$ from $10^3$ to $10^5$ Pa for that reason.
+**$P_{cal} = 10^5$ Pa is the pressure of the data.** Nemanič et al. measured at 25–1000 mbar,
+but after oxidation only the ~1 bar point rose above background, and their oxide permeabilities
+(Table 3) are that flux normalised by $\sqrt{p}$. This gives
+$K^{H}_{ox,\mathrm{ref}} = 1.12\times10^{-3}$ mol m⁻³ Pa⁻¹ at 673 K. The Level 5 SA range for
+`K_ox_henry_ref` still spans $P_{cal}$ from $10^3$ to $10^5$ Pa. That keeps room for a different
+source and for the sample-to-sample scatter, which Nemanič et al. put at a factor of 5 in
+oxide permeability (Samples 3 and 4).
 
 The evidence favours atomic transport, so for Cr₂O₃ Model 2 is the physically preferred
 description. Model 1 remains useful as a limiting case and for comparison with the legacy
