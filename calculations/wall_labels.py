@@ -343,14 +343,15 @@ def label_model2(level, result, defects=None):
 # Drawing a label
 # =============================================================================
 
-#: Controlling process -> (words, colour, marker). Colour means the process on every figure.
+#: Controlling process -> (words, colour, marker). Colour means the process on every figure: the
+#: house colours of calculations/house_style.py (Okabe-Ito; mixed and undefined grey, marks only).
 STEP_STYLE = {
-    'oxide surface':   ('oxide-surface controlled (H$_2$ dissociation on the oxide)',      '#1baf7a', 'P'),
-    'metal surface':   ('metal-surface controlled (H$_2$ dissociation on the bare metal)', '#8e5cc4', 'P'),
-    'oxide diffusion': ('oxide-diffusion controlled',                                     '#eb6834', 's'),
-    'metal diffusion': ('metal-diffusion controlled',                                     '#2a78d6', 'o'),
-    MIXED_CONTROL:     ('mixed control, no process with X > 0.5 (not fitted)',            '#898781', 'X'),
-    'undefined':       ('undefined (solve failed, not fitted)',                           '#898781', 'x'),
+    'oxide surface':   ('oxide-surface controlled (H$_2$ dissociation on the oxide)',      '#009E73', 'P'),
+    'metal surface':   ('metal-surface controlled (H$_2$ dissociation on the bare metal)', '#B4508C', 'P'),
+    'oxide diffusion': ('oxide-diffusion controlled',                                     '#D55E00', 's'),
+    'metal diffusion': ('metal-diffusion controlled',                                     '#0072B2', 'o'),
+    MIXED_CONTROL:     ('mixed control, no process with X > 0.5 (not fitted)',            '#5A5A5A', 'X'),
+    'undefined':       ('undefined (solve failed, not fitted)',                           '#5A5A5A', 'x'),
 }
 _DOMINANT_WORDS = {'intact': 'Intact oxide dominant', 'pinholes': 'Pinholes dominant',
                    'cracks': 'Cracks dominant', 'oxide GBs': 'Oxide GBs dominant',
@@ -364,7 +365,7 @@ def describe(label):
     (pinholes, cracks or oxide grain boundaries) carries most of the flux.
     """
     path, step = parse(label)
-    words, colour, marker = STEP_STYLE.get(step, (step, '#52514e', 'o'))
+    words, colour, marker = STEP_STYLE.get(step, (step, '#5A5A5A', 'o'))
     name = f'{_DOMINANT_WORDS[path]}: {words}' if path else words[0].upper() + words[1:]
     return name, colour, marker, ('filled' if path in (None, 'intact', NO_DOMINANT_PATH) else 'hollow')
 
