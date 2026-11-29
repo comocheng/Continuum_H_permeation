@@ -66,6 +66,22 @@ overrides the geometry.
       four scenarios that happen to agree today, and nothing should force them to keep
       agreeing. No shared definition, and deliberately no test asserting they match.
 
+## Two-sided wall (added 2026-11-28)
+
+- [ ] **Co-adsorbate constants are placeholders.** `COADSORBATES` (H2O, CO) in every study
+      has invented `K_ref`/`H` values. Source adsorption data for Cr2O3 and each alloy before
+      quoting any result from `effect-of-downstream-oxide.ipynb` Section 7 or the water rows
+      of the two-sided SA.
+- [ ] **Downstream recombination decides Model 2 for 316L.** With finite recombination, the
+      bare 316L back face limits the Guo wall (flux 15x below L5L6), and a downstream Cr2O3
+      raises the flux because its placeholder `K_eq` recombines faster. Both surface data sets
+      need checking before this is reported.
+- [ ] **Pinhole size and spacing.** Where `spread_ratio` is large (Model 2, Hastelloy N and
+      Incoloy 802 with defects: 4-7x), the flux depends on defect geometry the model does not
+      have. A spreading-resistance model (pinhole radius r_p) is the next step if those walls matter.
+- [ ] **One K_ox for two oxides.** Known issue #2 (one `K_ox_ref` used as both a Henry and a
+      Sieverts constant) now applies to the downstream oxide as well.
+
 ## Known defects, not yet scheduled
 
 - [x] **Four SA defaults lie outside their own sweep ranges** — `D_ref`,
