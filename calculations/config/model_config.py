@@ -130,11 +130,10 @@ REQUIRED_EXPORTS = frozenset({
 
 # Names a study MAY define; the DERIVED block below supplies a fallback for each, so a
 # study written before they existed still loads. All belong to the two-sided wall
-# (calculations/two_sided.py); CONDITIONS keys L_oxide_downstream and
-# coadsorbates_upstream / _downstream, and MODEL_OPTIONS['downstream_recombination'],
-# are optional in the same way.
+# (calculations/two_sided.py); CONDITIONS['L_oxide_downstream'] and
+# MODEL_OPTIONS['downstream_recombination'] are optional in the same way.
 OPTIONAL_EXPORTS = frozenset({
-    'OXIDE_DOWNSTREAM', 'OXIDE_DEFECTS_DOWNSTREAM', 'COADSORBATES',
+    'OXIDE_DOWNSTREAM', 'OXIDE_DEFECTS_DOWNSTREAM',
     'SUGGESTED_RANGES_TWO_SIDED', 'REGIME_PRESETS_TWO_SIDED',
 })
 
@@ -451,20 +450,18 @@ DEFAULT_PARAMS_LEVEL5L6 = {
 #
 # Every study key read here is OPTIONAL. A study written before the two-sided wall
 # existed gets a bare downstream face (L_oxide_downstream = 0), downstream defects equal
-# to the upstream ones, the upstream oxide on the downstream face, no co-adsorbates and
+# to the upstream ones, the upstream oxide on the downstream face, and
 # finite downstream recombination. That is the Levels 1-6 wall, except that in Model 2
 # the downstream surface has finite kinetics ('instant' restores the old boundary).
 #
 # The upstream face keeps the Level 5L6 names; the downstream oxide has the same names
-# with the suffix _dn. Co-adsorbate X contributes P_X_up / P_X_dn [Pa] and its
-# adsorption constants K_X_oxide_ref, H_X_oxide, K_X_metal_ref, H_X_metal, T_ref_X.
+# with the suffix _dn. Each gas is its H2 partial pressure only (P_upstream,
+# P_downstream); other gases are not modelled (see docs/theory/two-sided-wall.md).
 # -----------------------------------------------------------------------------
 
 OXIDE_DOWNSTREAM = globals().get('OXIDE_DOWNSTREAM') or ACTIVE_OXIDE
 
 OXIDE_DEFECTS_DOWNSTREAM = globals().get('OXIDE_DEFECTS_DOWNSTREAM') or OXIDE_DEFECTS
-
-COADSORBATES = globals().get('COADSORBATES') or {}
 
 _SA_OD  = OXIDES[OXIDE_DOWNSTREAM]
 
@@ -496,28 +493,6 @@ DEFAULT_PARAMS_TWO_SIDED = {
     # 'finite' or 'instant' (Model 2 downstream surface)
     'downstream_recombination': MODEL_OPTIONS.get('downstream_recombination', 'finite'),
 }
-
-def _coadsorbate_defaults():
-    up = CONDITIONS.get('coadsorbates_upstream') or {}
-    dn = CONDITIONS.get('coadsorbates_downstream') or {}
-    unknown = (set(up) | set(dn)) - set(COADSORBATES)
-    if unknown:
-        raise ValueError(f"co-adsorbate(s) {sorted(unknown)} in CONDITIONS have no "
-                         f"COADSORBATES entry (adsorption constants)")
-    out = {}
-    for X, d in COADSORBATES.items():
-        out.update({
-            f'P_{X}_up':       float(up.get(X, 0.0)),    # Pa
-            f'P_{X}_dn':       float(dn.get(X, 0.0)),    # Pa
-            f'K_{X}_oxide_ref': d['oxide']['K_ref'],     # 1/Pa
-            f'H_{X}_oxide':     d['oxide']['H'],         # J/mol
-            f'K_{X}_metal_ref': d['metal']['K_ref'],     # 1/Pa
-            f'H_{X}_metal':     d['metal']['H'],         # J/mol
-            f'T_ref_{X}':       d['T_ref'],              # K
-        })
-    return out
-
-DEFAULT_PARAMS_TWO_SIDED.update(_coadsorbate_defaults())
 
 SUGGESTED_RANGES_TWO_SIDED = globals().get('SUGGESTED_RANGES_TWO_SIDED') or {}
 

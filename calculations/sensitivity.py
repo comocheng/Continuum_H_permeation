@@ -980,16 +980,8 @@ def _two_sided_inputs(full_params, model):
     D_eff = metal_diffusivity(D_lat, T, micro, p.get('enable_gb_enhancement', True))
     metal = {'D_metal': D_eff, 'K_s_metal': K_s, 'thickness': p['metal_thickness']}
 
-    species = sorted({k[2:-3] for k in p if k.startswith('P_') and k.endswith(('_up', '_dn'))
-                      and k not in ('P_upstream', 'P_downstream')})
-    K_ox = {X: arrhenius(p[f'K_{X}_oxide_ref'], p[f'H_{X}_oxide'], T, p[f'T_ref_{X}'])
-            for X in species}
-    K_me = {X: arrhenius(p[f'K_{X}_metal_ref'], p[f'H_{X}_metal'], T, p[f'T_ref_{X}'])
-            for X in species}
-    gas_up = {'P_H2': p['P_upstream'],
-              'coadsorbates': {X: p.get(f'P_{X}_up', 0.0) for X in species}}
-    gas_dn = {'P_H2': p['P_downstream'],
-              'coadsorbates': {X: p.get(f'P_{X}_dn', 0.0) for X in species}}
+    gas_up = {'P_H2': p['P_upstream']}
+    gas_dn = {'P_H2': p['P_downstream']}
 
     metal_kin = {'k_diss': arrhenius(p['k_diss_metal_ref'], p['E_diss_metal'], T,
                                      p['T_ref_surface_metal']),
@@ -1011,8 +1003,7 @@ def _two_sided_inputs(full_params, model):
                             'grain_boundary': p.get('f_gb_defect' + sfx, 0.0),
                             'thickness_factor': p.get('crack_thickness_factor' + sfx, 0.1),
                             'diffusivity_factor': p.get('gb_diffusivity_factor' + sfx, 10.0)},
-                'kinetics': kin, 'metal_kinetics': metal_kin,
-                'K_coads_oxide': K_ox, 'K_coads_metal': K_me}
+                'kinetics': kin, 'metal_kinetics': metal_kin}
 
     face_up, face_dn = face(''), face('_dn')
     if model == 2 and p.get('downstream_recombination', 'finite') == 'instant':

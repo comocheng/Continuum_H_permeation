@@ -93,17 +93,12 @@ OXIDE_DEFECTS = {
 # TWO-SIDED WALL (calculations/two_sided.py)
 #
 # Levels 1-6 put an oxide on the upstream face only. These keys describe the
-# downstream face and the gas on each side. All are optional: without them
-# model_config gives a bare downstream face and pure H2 on both sides, which is the
-# Levels 1-6 wall.
+# downstream face. All are optional: without them model_config gives a bare
+# downstream face, which is the Levels 1-6 wall. Each gas is its H2 partial pressure
+# only (P_upstream, P_downstream).
 # =============================================================================
 # Downstream oxide thickness, m. 0 = bare downstream face; e.g. 1e-6 for oxide on both faces.
 CONDITIONS['L_oxide_downstream'] = 0.0
-# Co-adsorbing gases on each side, partial pressures in Pa (H2 itself is P_upstream /
-# P_downstream). They compete for surface sites (COADSORBATES below), so only Model 2,
-# which has a surface step, responds to them.
-CONDITIONS['coadsorbates_upstream']   = {'H2O': 0.0, 'CO': 0.0}
-CONDITIONS['coadsorbates_downstream'] = {'H2O': 0.0, 'CO': 0.0}
 
 # The OXIDES entry that forms on the downstream face. None = the upstream oxide.
 OXIDE_DOWNSTREAM = None
@@ -266,8 +261,6 @@ SUGGESTED_RANGES_TWO_SIDED = {
     'f_crack_dn':         list(SUGGESTED_RANGES_LEVEL5L6['f_crack']),
     'f_gb_defect_dn':     list(SUGGESTED_RANGES_LEVEL5L6['f_gb_defect']),
     'k_diss_ref_dn':      list(SUGGESTED_RANGES_LEVEL5L6['k_diss_ref']),
-    'P_H2O_up':           [1e-2, 1e4],   # Pa
-    'P_H2O_dn':           [1e-2, 1e4],   # Pa
 }
 
 def _mirror_dn(block):
@@ -428,26 +421,5 @@ MICROSTRUCTURE = {
     'gb_thickness':        0.5e-9,      # m  (unchanged -- no Has-N measurement)
     'grain_shape':         'equiaxed',  # confirmed Zhu 2021
     'gb_type':             'LAGB',     # ~50% Sigma3 (0 eV) + ~50% HAGB (0.27 eV)
-}
-
-# =============================================================================
-# CO-ADSORBATES (two-sided wall, Model 2) — PLACEHOLDER DATA
-#
-# Gases that compete with H for surface sites, in fast adsorption equilibrium
-# (competitive Langmuir): K_X(T) = K_ref exp(-H/R (1/T - 1/T_ref)) [1/Pa], per surface.
-# H < 0 (adsorption is exothermic), so K falls as T rises. Blocking slows dissociation and
-# recombination alike and leaves the equilibrium solubility unchanged, so it matters only
-# where a surface step limits the flux. No measured values for these surfaces are in
-# hand: the numbers below only make the mechanism visible. Replace before quoting.
-# =============================================================================
-COADSORBATES = {
-    'H2O': {'T_ref': 873,
-            'oxide': {'K_ref': 1e-3, 'H': -80000},    # hydroxylation of the oxide surface
-            'metal': {'K_ref': 1e-4, 'H': -60000},
-            'reference': 'PLACEHOLDER — no data'},
-    'CO':  {'T_ref': 873,
-            'oxide': {'K_ref': 1e-5, 'H': -40000},
-            'metal': {'K_ref': 1e-2, 'H': -100000},   # CO blocks H2 dissociation on metals
-            'reference': 'PLACEHOLDER — no data'},
 }
 

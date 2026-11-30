@@ -3,8 +3,7 @@
 Every limit in which the two-sided wall is an existing level must reproduce that level:
 no downstream oxide is Level 2b / 3 / 5 (Model 1) and L2b+L6 / L3+L6 / L5L6 (Model 2,
 with instant downstream recombination); no oxide at all is Level 1. Beyond the limits:
-reciprocity, the columns <= mixed bound, the pinhole-overlap ordering, site blocking that
-acts only through the kinetics, and degrees of rate control that sum to 1 and match
+reciprocity, the columns <= mixed bound, the pinhole-overlap ordering, and degrees of rate control that sum to 1 and match
 d ln J / d ln k by finite differences.
 """
 import math
@@ -13,7 +12,7 @@ import numpy as np
 import pytest
 
 from calculations.two_sided import (
-    FacePath, LAYERS, blocking_factor, column_weights, solve_columns, solve_mixed,
+    FacePath, LAYERS, column_weights, solve_columns, solve_mixed,
     solve_stack, solve_two_sided_wall, face_paths,
 )
 from calculations.interface_solver import calculate_oxide_metal_system
@@ -35,8 +34,8 @@ PRESSURES = [1e-6, 1e-2, 1e2, 1e5, 1e7]
 BARE_DN = {}   # no oxide; in Model 2 also no kinetics = instant recombination
 
 
-def gas(P, **coads):
-    return {'P_H2': P, 'coadsorbates': coads}
+def gas(P):
+    return {'P_H2': P}
 
 
 def metal_props():
@@ -223,50 +222,6 @@ def test_downstream_oxide_matters_and_independent_faces_differ():
 
 
 # ---------------------------------------------------------------------------------
-# Site blocking
-# ---------------------------------------------------------------------------------
-
-def test_blocking_factor():
-    assert blocking_factor({}, {'H2O': 1.0}) == 1.0
-    assert blocking_factor({'H2O': 100.0, 'CO': 10.0}, {'H2O': 1e-3, 'CO': 1e-2}) == pytest.approx(1.2)
-    assert blocking_factor({'Ar': 1e5}, {'H2O': 1e-3}) == 1.0     # no K: does not adsorb
-
-
-def test_blocking_leaves_equilibrium_unchanged():
-    p = FacePath('oxide', 1e3, 2, conductance=1e-12, kinetics=KIN, B=7.0)
-    assert p.s_of_J(0.0) == pytest.approx(math.sqrt(1e3), rel=1e-12)
-
-
-def _blocked_face(P_X, slow):
-    kin = {'k_diss': 1e-14 if slow else 1e-2, 'K_eq': 1e-3}
-    return ({'oxide': OX, 'kinetics': kin, 'K_coads_oxide': {'H2O': 1e-2}}, gas(1e3, H2O=P_X))
-
-
-def test_blocking_has_no_effect_when_the_surface_is_fast():
-    f0, g0 = _blocked_face(0.0, slow=False)
-    f1, g1 = _blocked_face(1e3, slow=False)
-    J0 = solve_columns(g0, gas(0.0), f0, {}, METAL, 2)['flux']
-    J1 = solve_columns(g1, gas(0.0), f1, {}, METAL, 2)['flux']
-    assert J1 == pytest.approx(J0, rel=1e-6)
-
-
-def test_blocking_lowers_the_flux_monotonically_when_the_surface_is_slow():
-    J = []
-    for P_X in (0.0, 1e1, 1e2, 1e3, 1e4):
-        f, g = _blocked_face(P_X, slow=True)
-        J.append(solve_columns(g, gas(0.0), f, {}, METAL, 2)['flux'])
-    assert all(a > b for a, b in zip(J, J[1:]))
-    assert J[-1] < 0.1 * J[0]
-
-
-def test_model1_ignores_coadsorbates():
-    f, g = _blocked_face(1e4, slow=True)
-    f0, g0 = _blocked_face(0.0, slow=True)
-    assert (solve_columns(g, gas(0.0), f, {}, METAL, 1)['flux']
-            == solve_columns(g0, gas(0.0), f0, {}, METAL, 1)['flux'])
-
-
-# ---------------------------------------------------------------------------------
 # Degrees of rate control
 # ---------------------------------------------------------------------------------
 
@@ -328,6 +283,14 @@ def test_wrapper_rejects_unknown_parameters():
         two_sided_model_wrapper({'oxide_thicknes_dn': 1e-6})
 
 
+def test_other_gases_are_not_modelled():
+    # Gases other than H2 were taken out (2026-11-29) until the Cantera microkinetic
+    # results can be coupled in; a co-adsorbate pressure must not be silently ignored.
+    from calculations.sensitivity import two_sided_model_wrapper
+    with pytest.raises(ValueError, match="not two-sided"):
+        two_sided_model_wrapper({'P_H2O_up': 1e3})
+
+
 @pytest.mark.parametrize("model", [1, 2])
 def test_wrapper_failure_returns_nan_and_undefined(model):
     from calculations.sensitivity import two_sided_model_wrapper
@@ -343,7 +306,7 @@ def test_wrapper_failure_returns_nan_and_undefined(model):
 def test_wrapper_record_is_complete_and_consistent():
     from calculations.sensitivity import (two_sided_model_wrapper,
                                           SCAN_OUTPUT_FIELDS_TWO_SIDED)
-    rec = two_sided_model_wrapper({'oxide_thickness_dn': 1e-6, 'P_H2O_up': 1e3},
+    rec = two_sided_model_wrapper({'oxide_thickness_dn': 1e-6},
                                   return_full_record=True, model=2)
     for k in SCAN_OUTPUT_FIELDS_TWO_SIDED:
         assert np.isfinite(rec[k]), k

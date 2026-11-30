@@ -10,25 +10,25 @@ applies unchanged: do not compare a Model 1 number with a Model 2 number.
 
 Levels 1–6 put an oxide on the upstream face only. The downstream metal surface is held
 at $K_s\sqrt{P_{dn}}$, which in Model 2 means instant recombination. A real component,
-though, can oxidise on both faces, the two oxides can differ, and the gases on the two
-sides can differ. The two-sided wall is
+though, can oxidise on both faces, the two oxides can differ, and the H₂ pressure on
+each side is set independently. The two-sided wall is
 
 $$\text{gas}_{up}\;|\;\text{face}_{up}\;|\;\text{metal}\;|\;\text{face}_{dn}\;|\;\text{gas}_{dn}$$
 
 Each face is described independently: oxide or none, its thickness, its defects
-(pinholes, cracks, oxide grain boundaries), its surface kinetics, and the co-adsorbing
-gases that occupy its surface sites.
+(pinholes, cracks, oxide grain boundaries), and its surface kinetics. Each gas is its
+H₂ partial pressure only.
 
 **What it cannot tell you.** The model has no constriction (spreading) resistance around
 a defect, so it gives two bounds rather than one answer whenever there are defects (see
-below). Reactive gases are also outside it: water that oxidises the metal and releases
-H, or an oxide that grows with $p_{O_2}$.
+below). Gases other than H₂ are outside it, apart from diluting the H₂ (see
+[Other gases](#other-gases-not-modelled-yet)).
 
 ## At a glance
 
 | | |
 |---|---|
-| **Inputs** | per face: oxide $(D_{ox}, K_{ox}, L_{ox})$ or none, defect fractions, $k_{diss}$, $K_{eq}$ (Model 2), co-adsorbate $K_X$; per side: $P_{H_2}$, co-adsorbate partial pressures; the metal $(D, K_s, L_m)$ |
+| **Inputs** | per face: oxide $(D_{ox}, K_{ox}, L_{ox})$ or none, defect fractions, $k_{diss}$, $K_{eq}$ (Model 2); per side: $P_{H_2}$; the metal $(D, K_s, L_m)$ |
 | **Outputs** | `flux`, `X` (degree of rate control of each step), `regime`, `frac_defect_up`/`_dn`, `columns`; `solve_mixed` gives the upper bound |
 | **Code** | [`two_sided`](../api/two_sided), wrapper `two_sided_model_wrapper` in [`sensitivity`](../api/sensitivity) |
 | **Solver** | closed-form inverse per face + one bracketed `brentq` on J per column |
@@ -64,15 +64,14 @@ is bracketed by $J = 0$ and the bare-metal flux $\beta(\sqrt{P_{up}} - \sqrt{P_{
 
 In Model 2 the coverage is carried as $t = \theta/(1-\theta)$, which keeps full
 precision near $\theta \to 1$, where slow recombination puts the downstream face. With
-$a = k_{diss}P/B^2$ and $c = k_{diss}/K_{eq}$:
+$a = k_{diss}P$ and $c = k_{diss}/K_{eq}$:
 
 $$
-J_{surf} = \frac{a - c\,t^2}{(1+t)^2},\qquad g = \frac{B\,t}{\sqrt{K_{eq}}}
+J_{surf} = \frac{a - c\,t^2}{(1+t)^2},\qquad g = \frac{t}{\sqrt{K_{eq}}}
 $$
 
 For a given $J$, $t$ is the positive root of a quadratic, which gives the closed-form
-inverse. With $B = 1$ these are exactly the Level 6 expressions
-(`surface_flux`, `g_theta`).
+inverse. These are exactly the Level 6 expressions (`surface_flux`, `g_theta`).
 
 **Downstream recombination.** The downstream face uses the same equations with
 $P = P_{dn}$. At $P_{dn} = 0$ recombination is finite, so $s_2 > 0$. This differs from
@@ -119,29 +118,25 @@ which the test suite checks on random walls. The wrapper reports
 matter. Where it is large, the answer depends on how big the defects are and how they are
 spaced, and the next step would be a spreading-resistance model with a pinhole radius.
 
-## Other gases: site blocking
+## Other gases: not modelled yet
 
-A co-adsorbing species X (H₂O, CO, …) in fast adsorption equilibrium competes with H for
-surface sites (competitive Langmuir):
+The only gas input on each side is the H₂ partial pressure. Another gas therefore acts
+only by diluting the H₂. Adsorbed gases that block surface sites (CO, O₂, CO₂, N₂ …)
+are not included.
 
-$$\theta_v = \frac{1-\theta_H}{B},\qquad B = 1 + \sum_X K_X(T)\,P_X$$
+A first version of this module did include them, as a competitive-Langmuir factor
+$B = 1 + \sum_X K_X P_X$ on the vacant-site fraction, with invented $K_X$. It was taken
+out (2026-11-29) for two reasons:
 
-Replacing $(1-\theta)$ by $\theta_v$ slows dissociation by $B^2$ and leaves recombination
-unchanged. The coverage that is in equilibrium with a given $P_{H_2}$ rises by the factor
-$B$, so the subsurface concentration does not change:
+- No study has adsorption data for these surfaces, so every result was placeholder-driven.
+- The group's microkinetic model (RMG mechanism, Cantera steady states, in the
+  `Hydrogen-Surface-kinetics` repository) shows behaviour one constant per gas cannot
+  fit. On Ni(111), 0.5 % CO blocks almost as much as 20 % CO.
 
-$$J = 0 \;\Rightarrow\; g = \sqrt{P}\quad\text{whatever } B \text{ is}$$
-
-**Blocking changes the kinetics, never the equilibrium solubility. It can therefore
-change the flux only where a surface step limits it.** This is the single most useful
-statement for the question "do other gases matter?", and it is tested both ways: no
-effect on a fast surface, a monotone fall on a slow one.
-
-Model 1 has no surface step, so other gases act in it only through $P_{H_2}$. That is a
-limitation of Model 1, not a finding about the gases.
-
-$K_X(T) = K_{X,ref}\exp[-H_X/R\,(1/T - 1/T_{ref})]$ comes from `COADSORBATES` in
-`study_config.py`. The shipped values are **placeholders**.
+The planned coupling is to take the effective dissociation rate constant
+$k_{d,\mathrm{eff}}(T, \text{composition})$ from the Cantera steady states and use it in
+place of $k_{diss}$ for the surface it describes. In Model 1 there is no surface step, so
+other gases would still act only through $P_{H_2}$.
 
 ## Degrees of rate control
 
@@ -152,8 +147,7 @@ r_{face} = -\frac{ds}{dJ},\qquad r_{metal} = \frac{1}{\beta}
 $$
 
 $r_{face}$ splits into an oxide part ($1/\alpha$, or $1/(2As)$ in Model 1) and a surface
-part, $(B/\sqrt{K_{eq}})(1+t)^3/(2(a + ct))$, which is the Level 6 `surface_resistance`
-with blocking. The degree of rate control is $X_i = r_i/\sum r$. This equals
+part, $(1/\sqrt{K_{eq}})(1+t)^3/(2(a + ct))$, which is the Level 6 `surface_resistance`. The degree of rate control is $X_i = r_i/\sum r$. This equals
 $\partial\ln J/\partial\ln k_i$, because each step's flux is proportional to its own rate
 constant, so the $X_i$ sum to 1. On the columns wall it is the flux-weighted mean over the
 columns, $X_i = \sum_c (w_cJ_c/J)X_{i,c}$, which still sums to 1. The test suite checks
@@ -166,7 +160,7 @@ bypassed face hands its share to the other steps. The bypass is reported separat
 
 ## What the shipped studies show (at their operating points)
 
-These come from `effect-of-downstream-oxide.ipynb`, Section 8, and depend on placeholder
+These come from `effect-of-downstream-oxide.ipynb`, Section 7, and depend on placeholder
 data, so read them as what the model does, not as predictions.
 
 - **Model 1.** All three walls are metal-limited at 873 K and 1 bar, so a second 1 µm oxide
@@ -195,6 +189,3 @@ studies:
 - In the untargeted `metal` preset, downstream parameters only just clear the noise floor
   (at most 1.2×). Over the default ranges, the downstream face matters only when a
   downstream step becomes the slow one.
-- Water partial pressure is at or below the noise floor everywhere except the
-  surface-limited clusters, and even there it reaches only 1.0–1.2×, with placeholder
-  adsorption constants. This is what the site-blocking argument above predicts.

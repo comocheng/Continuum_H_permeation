@@ -8,12 +8,12 @@ metal concentration at :math:`K_s\sqrt{P_{down}}`. Here the wall is
     gas_up | face_up | metal | face_dn | gas_dn
 
 and each face is described in full and independently: oxide or none, its thickness,
-its defects (pinholes, cracks, oxide grain boundaries), its surface kinetics, and the
-co-adsorbing gases that block surface sites. Both physics variants are supported:
+its defects (pinholes, cracks, oxide grain boundaries), and its surface kinetics.
+Each gas is described by its H₂ partial pressure only. Both physics variants are supported:
 
 - **Model 1** (``model=1``, the Level 1-5 family): a Henry's-law oxide carrying H₂
   molecules, :math:`j = A(P - s^2)`, with dissociation at the oxide/metal interface.
-  There is no surface step, so kinetics and co-adsorbates are ignored.
+  There is no surface step, so surface kinetics are ignored.
 - **Model 2** (``model=2``, the L6 family): finite-rate dissociation and recombination
   on the gas-side surface, then atomic H in a Sieverts-like oxide,
   :math:`j = \alpha(g(\theta) - s)`.
@@ -83,32 +83,6 @@ def arrhenius(ref, E, T, T_ref):
     return ref * math.exp(-E / R_GAS * (1.0 / T - 1.0 / T_ref))
 
 
-def blocking_factor(coadsorbate_pressures, K_values):
-    r"""Site-blocking factor :math:`B = 1 + \sum_X K_X P_X` for one surface.
-
-    Co-adsorbates are assumed to be in fast adsorption equilibrium and to compete with
-    H for the same sites (competitive Langmuir). The vacant-site fraction is then
-    :math:`\theta_v = (1-\theta_H)/B`.
-
-    Parameters
-    ----------
-    coadsorbate_pressures : dict[str, float] or None
-        Partial pressure of each co-adsorbing species in the gas [Pa].
-    K_values : dict[str, float] or None
-        Adsorption equilibrium constant of each species on this surface [1/Pa].
-        A species with no entry does not adsorb on this surface.
-    """
-    if not coadsorbate_pressures or not K_values:
-        return 1.0
-    B = 1.0
-    for name, P in coadsorbate_pressures.items():
-        K = K_values.get(name, 0.0)
-        if P < 0 or K < 0:
-            raise ValueError(f"co-adsorbate {name!r}: P and K must be >= 0 (got {P}, {K})")
-        B += K * P
-    return B
-
-
 # =============================================================================
 # One transport path through one face
 # =============================================================================
@@ -131,25 +105,22 @@ class FacePath:
         ``{'k_diss': mol/m²/s/Pa, 'K_eq': 1/Pa}`` for the gas-side surface of this
         path (the oxide surface, or the metal surface for a bare path). Model 2 only.
         None means that surface is in equilibrium with the gas (infinitely fast).
-    B : float
-        Site-blocking factor from :func:`blocking_factor` (Model 2 only).
 
     Notes
     -----
     The surface coverage is carried as :math:`t = \theta/(1-\theta) \in [0, \infty)`
     rather than θ, which keeps full precision near θ → 1, where slow recombination puts
-    the downstream face. With :math:`a = k_{diss}P/B^2` and :math:`c = k_{diss}/K_{eq}`,
+    the downstream face. With :math:`a = k_{diss}P` and :math:`c = k_{diss}/K_{eq}`,
     the net dissociation flux and the virtual pressure handed to the solid are
 
     .. math::
 
-        J_{surf} = \frac{a - c\,t^2}{(1+t)^2},\qquad g = \frac{B\,t}{\sqrt{K_{eq}}}
+        J_{surf} = \frac{a - c\,t^2}{(1+t)^2},\qquad g = \frac{t}{\sqrt{K_{eq}}}
 
-    At J = 0, :math:`g = \sqrt{P}` whatever B is: blocking slows adsorption and
-    desorption by the same factor and leaves the equilibrium solubility unchanged.
+    At J = 0, :math:`g = \sqrt{P}`.
     """
 
-    def __init__(self, kind, P, model, conductance=None, kinetics=None, B=1.0):
+    def __init__(self, kind, P, model, conductance=None, kinetics=None):
         if kind not in ('oxide', 'bare'):
             raise ValueError(f"kind must be 'oxide' or 'bare', got {kind!r}")
         if model not in (1, 2):
@@ -163,14 +134,13 @@ class FacePath:
         self.sqrtP = math.sqrt(self.P)
         self.model = model
         self.G = None if conductance is None else float(conductance)
-        # Model 1 has no surface step, so kinetics and blocking have nothing to act on.
+        # Model 1 has no surface step, so kinetics have nothing to act on.
         self.kin = kinetics if model == 2 else None
-        self.B = float(B) if model == 2 else 1.0
         if self.kin is not None:
             k, K = float(self.kin['k_diss']), float(self.kin['K_eq'])
             if not (k > 0 and K > 0):
                 raise ValueError(f"k_diss and K_eq must be > 0, got {k}, {K}")
-            self._a = k * self.P / self.B ** 2
+            self._a = k * self.P
             self._c = k / K
             self._sqrtK = math.sqrt(K)
 
@@ -208,13 +178,13 @@ class FacePath:
         return (self._a - self._c * t * t) / (1.0 + t) ** 2
 
     def _g(self, t):
-        return self.B * t / self._sqrtK
+        return t / self._sqrtK
 
     def _r_surface(self, t):
         """Differential surface resistance -dg/dJ_surf, in the units of 1/α."""
         if math.isinf(t):
             return math.inf
-        return (self.B / self._sqrtK) * (1.0 + t) ** 3 / (2.0 * (self._a + self._c * t))
+        return (1.0 / self._sqrtK) * (1.0 + t) ** 3 / (2.0 * (self._a + self._c * t))
 
     # -- the two directions ---------------------------------------------------
     def s_of_J(self, J):
@@ -249,7 +219,7 @@ class FacePath:
         if self.model == 1:
             return self.G * (self.P - s * abs(s))
         if self.kind == 'bare':                      # Model 2 kinetic bare: g = s
-            return self._J_of_t(max(s, 0.0) * self._sqrtK / self.B)
+            return self._J_of_t(max(s, 0.0) * self._sqrtK)
         if self.kin is None:                         # Sieverts oxide, equilibrated surface
             return self.G * (self.sqrtP - s)
         # Surface in series with oxide: J_surf(t) = α (g(t) - s), decreasing in t.
@@ -259,7 +229,7 @@ class FacePath:
         def f(t):
             return self._J_of_t(t) - G * (self._g(t) - s)
 
-        t_hi = max(math.sqrt(self._a / self._c), s * self._sqrtK / self.B)
+        t_hi = max(math.sqrt(self._a / self._c), s * self._sqrtK)
         if f(0.0) <= 0.0:
             return self._J_of_t(0.0)
         if t_hi == 0.0 or f(t_hi) >= 0.0:
@@ -293,9 +263,8 @@ def face_paths(face, gas, model):
         ``kinetics``: gas/oxide surface ``{'k_diss', 'K_eq'}`` or None (Model 2).
         ``metal_kinetics``: gas/metal surface, used by pinholes and by a bare face,
         or None for an equilibrated metal surface (Model 2).
-        ``K_coads_oxide`` / ``K_coads_metal``: ``{species: K [1/Pa]}`` for site blocking.
     gas : dict
-        ``P_H2`` [Pa] and optionally ``coadsorbates``: ``{species: P [Pa]}``.
+        ``P_H2``: the H₂ partial pressure [Pa].
     model : {1, 2}
 
     Returns
@@ -306,12 +275,10 @@ def face_paths(face, gas, model):
     """
     face = face or {}
     P = float(gas['P_H2'])
-    coads = gas.get('coadsorbates') or {}
-    B_metal = blocking_factor(coads, face.get('K_coads_metal'))
     metal_kin = face.get('metal_kinetics')
 
     if not face_has_oxide(face):
-        return [('bare', 1.0, FacePath('bare', P, model, kinetics=metal_kin, B=B_metal))]
+        return [('bare', 1.0, FacePath('bare', P, model, kinetics=metal_kin))]
 
     ox = face['oxide']
     G0 = ox['D_ox'] * ox['K_ox'] / ox['thickness']
@@ -328,19 +295,18 @@ def face_paths(face, gas, model):
     gamma = float(defects.get('thickness_factor', 0.1))
     psi = float(defects.get('diffusivity_factor', 10.0))
 
-    B_ox = blocking_factor(coads, face.get('K_coads_oxide'))
     ox_kin = face.get('kinetics')
     paths = [('intact', max(1.0 - total, 0.0),
-              FacePath('oxide', P, model, G0, ox_kin, B_ox))]
+              FacePath('oxide', P, model, G0, ox_kin))]
     if fr['crack'] > 0:
         paths.append(('crack', fr['crack'],
-                      FacePath('oxide', P, model, G0 / gamma, ox_kin, B_ox)))
+                      FacePath('oxide', P, model, G0 / gamma, ox_kin)))
     if fr['grain_boundary'] > 0:
         paths.append(('grain_boundary', fr['grain_boundary'],
-                      FacePath('oxide', P, model, G0 * psi, ox_kin, B_ox)))
+                      FacePath('oxide', P, model, G0 * psi, ox_kin)))
     if fr['pinhole'] > 0:
         paths.append(('pinhole', fr['pinhole'],
-                      FacePath('bare', P, model, kinetics=metal_kin, B=B_metal)))
+                      FacePath('bare', P, model, kinetics=metal_kin)))
     return [p for p in paths if p[1] > 0]
 
 

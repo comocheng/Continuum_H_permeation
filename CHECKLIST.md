@@ -68,10 +68,11 @@ overrides the geometry.
 
 ## Two-sided wall (added 2026-11-28)
 
-- [ ] **Co-adsorbate constants are placeholders.** `COADSORBATES` (H2O, CO) in every study
-      has invented `K_ref`/`H` values. Source adsorption data for Cr2O3 and each alloy before
-      quoting any result from `effect-of-downstream-oxide.ipynb` Section 7 or the water rows
-      of the two-sided SA.
+- [ ] **Other gases are not modelled.** Each side is its H2 partial pressure only. Site
+      blocking by CO, O2 etc. should come from the Cantera microkinetic model
+      (`Hydrogen-Surface-kinetics`) as an effective `k_diss`, once it covers a surface the
+      continuum model uses (Cr2O3, or the alloy at pinholes). A Langmuir placeholder was
+      tried and removed on 2026-11-29.
 - [ ] **Downstream recombination decides Model 2 for 316L.** With finite recombination, the
       bare 316L back face limits the Guo wall (flux 15x below L5L6), and a downstream Cr2O3
       raises the flux because its placeholder `K_eq` recombines faster. Both surface data sets

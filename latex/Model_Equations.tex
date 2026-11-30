@@ -864,16 +864,15 @@ column of wall carries
 where $j(s)$ is the flux into the metal from that face's gas, the same function
 on both faces. Model 1: $j = A(P - s^2)$ for an oxide path ($A/\gamma$ crack,
 $\psi A$ oxide GB) and $s = \sqrt{P}$ for a pinhole or bare face. Model 2:
-with $t=\theta/(1-\theta)$, $a=\kdiss P/B^2$, $c=\kdiss/\Keq$,
+with $t=\theta/(1-\theta)$, $a=\kdiss P$, $c=\kdiss/\Keq$,
 \begin{equation}
   J_{\mathrm{surf}} = \frac{a - c\,t^2}{(1+t)^2},\qquad
-  g = \frac{B\,t}{\sqrt{\Keq}},\qquad
+  g = \frac{t}{\sqrt{\Keq}},\qquad
   j = J_{\mathrm{surf}} = \alpha\,(g - s),
   \label{eq:twosidedsurf}
 \end{equation}
-and a pinhole has $g = s$ with the metal's own kinetics. Co-adsorbates block sites,
-$B = 1 + \sum_X K_X P_X$; at $J=0$, $g=\sqrt{P}$ for any $B$, so blocking changes the
-kinetics and never the solubility. Defects on the two faces bracket the flux:
+and a pinhole has $g = s$ with the metal's own kinetics. Each gas is its H$_2$
+partial pressure only; other gases are not modelled. Defects on the two faces bracket the flux:
 \begin{equation}
   J_{\mathrm{columns}} = \sum_{u,d} f_{u,\mathrm{up}} f_{d,\mathrm{dn}}\,J_{\mathrm{stack}}(u,d)
   \;\le\; J \;\le\;

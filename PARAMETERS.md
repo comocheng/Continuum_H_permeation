@@ -155,10 +155,9 @@ file: `model_config.py` supplies the fallback shown.
 | `f_pinhole_dn`, `f_crack_dn`, `f_gb_defect_dn`, `crack_thickness_factor_dn`, `gb_diffusivity_factor_dn` | upstream defects | `OXIDE_DEFECTS_DOWNSTREAM` | downstream oxide defects |
 | `k_diss_ref_dn`, `E_diss_dn`, `K_eq_ref_dn`, `H_eq_dn`, `T_ref_surface_dn` | upstream oxide | `OXIDES[OXIDE_DOWNSTREAM]['surface_kinetics']` | downstream oxide surface (Model 2) |
 | `downstream_recombination` | `'finite'` | `MODEL_OPTIONS` | `'instant'` = the Levels 1–6 boundary |
-| `P_<X>_up`, `P_<X>_dn` | 0 Pa | `CONDITIONS['coadsorbates_upstream' / '_downstream']` | partial pressure of co-adsorbate X |
-| `K_<X>_oxide_ref`, `H_<X>_oxide`, `K_<X>_metal_ref`, `H_<X>_metal`, `T_ref_<X>` | — | `COADSORBATES` (**placeholder data**) | adsorption equilibrium of X on each surface, 1/Pa and J/mol |
 
-The shipped studies define X = `H2O` and `CO`. Ranges and regime presets:
+Each side's gas is its H₂ partial pressure only (`P_upstream`, `P_downstream`); other
+gases are not modelled. Ranges and regime presets:
 `SUGGESTED_RANGES_TWO_SIDED`, `REGIME_PRESETS_TWO_SIDED`. Theory: `docs/theory/two-sided-wall.md`.
 
 ---
