@@ -422,17 +422,21 @@ OXIDES = {
         #   k_recomb  = k_diss / K_eq  (derived)
         # ---------------------------------------------------------------
         'surface_kinetics': {
-            # k_diss is Grant 1988 Eq. 16, 316 steel oxidised in air (973 K, 12 h), measured
-            # 502-863 K: k1 = 1.3e-4 exp(-6970/T) mol/m²/s/Pa. 9.487e-8 is its value at 965 K,
-            # so T_ref is 965 K (it was labelled 1623 K, which made k_diss 19x too slow at
-            # 873 K). Not Cr2O3 data: see CHECKLIST.
-            'T_ref':       965,         # K, Grant 1988 (as the metal surface entries)
-            'k_diss_ref':  9.487e-08,       # mol/m²/s/Pa at T_ref
-            'E_diss':      57950,       # J/mol (6970 K x R)
+            # k_diss is Serra & Perujo 1997, J. Nucl. Mater. 240:215, doi:10.1016/S0022-3115(96)00679-4, Eq. 4:
+            # sigma_k1 = 4.9e-7 exp(-58383/RT)
+            # mol/m²/s/Pa, D2 on 25-30 nm Cr2O3 (XPS) grown on MANET steel in wet H2, 574-746 K,
+            # 3 Pa-1 bar, surface-limited (flux ~ p, independent of membrane thickness).
+            # The law is evaluated at 965 K so the SA ranges keep their reference temperature.
+            # It replaces Grant 1988 Eq. 16 (316 oxidised in air), which Grant's thesis reads
+            # as molecular flow through a 0.4 um oxide, 1e2-1e4x faster than measured Cr-oxide
+            # surfaces. See CHECKLIST.
+            'T_ref':       965,         # K (reference only; see above)
+            'k_diss_ref':  3.3873e-10,    # mol/m²/s/Pa at T_ref
+            'E_diss':      58383,       # J/mol
             # PLACEHOLDER. 3.64e-5 at 965 K keeps K_eq(T) as it was (1e-4 at 1623 K).
             'K_eq_ref':    3.64e-5,     # Pa⁻¹ at T_ref
             'H_eq':        20000,       # J/mol PLACEHOLDER
-            'reference':   'Grant DM, Cummings DL, Blackburn DA (1988) J. Nucl. Mater. 152:139-145, doi:10.1016/0022-3115(88)90319-4. Eq. 16, 316 steel oxidised on both faces.',
+            'reference':   'Serra & Perujo 1997, J. Nucl. Mater. 240:215, doi:10.1016/S0022-3115(96)00679-4, Eq. 4',
         },
 
         # ---- Metadata ----

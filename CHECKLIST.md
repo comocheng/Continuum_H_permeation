@@ -96,18 +96,18 @@ overrides the geometry.
       T_ref is now 965 K; `K_eq_ref` rescaled to 3.64e-5 so K_eq(T) is unchanged. The default
       L5L6 flux moves 0.15% (the surface step is not limiting there). Grant DOI corrected to
       10.1016/0022-3115(88)90319-4.
-- [ ] **Oxide surface kinetics are not Cr₂O₃ data.** `k_diss_ref`/`E_diss` are Grant 1988 Eq. 16
-      (316 steel oxidised in air; measured 502-863 K) and `K_eq_ref`/`H_eq` are placeholders.
-      The Cr₂O₃ experiments that show n ≈ 1 imply an effective k = J/p far below Grant:
-      ~2e-14 at 673 K (Nemanič 2023, 1 bar), ~1e-11 to 3e-11 at 823-923 K (T. Tanaka 2017,
-      0.1-4 kPa D₂), against Grant's 4e-9 to 7e-8. Grant-sized k never limits the flux, so
-      Model 2 cannot reproduce the measured n ≈ 1. DFT (Luo 2022, pristine Cr₂O₃(001)): the
-      dissociated pair is endothermic (+0.42 eV/H₂) and the step to the stable 2 OH state
-      (−0.49 eV/H₂) has its transition state at 1.38 eV (133 kJ/mol), close to the apparent
-      Q of 130-180 kJ/mol that Buchkremer 1984 reports for "good", surface-controlled scales.
-      Candidate fix: an oxide k_diss ~1e-14 to 1e-11 with E_diss ~130 kJ/mol. SA ranges
-      widened 2026-11-29: `k_diss_ref` [1e-14, 9.5e-6] at 965 K, `E_diss` [40, 150] kJ/mol,
-      slow-surface preset [1e-14, 1e-10]; the default is unchanged.
+- [x] **Oxide surface kinetics from Cr-oxide measurements (2026-11-29).** Grant 1988 Eq. 16 (316
+      oxidised in air) is, by Grant's own thesis, molecular flow through a 0.4 um oxide, so it
+      double-counted the oxide in Model 2 and is 1e2-1e4x faster than measured Cr-oxide surfaces.
+      Now Serra & Perujo 1997 Eq. 4 (25-30 nm Cr2O3 on MANET, D2, 574-746 K) for 316L and
+      Hastelloy N, and Esteban et al. 2002 Eq. 4 (oxidised Incoloy 800, D2, 680-780 K) for
+      Incoloy 802, whose metal surface is now Esteban Eq. 6 (bare Incoloy 800; 11-130x slower than
+      Grant Eq. 14 over 673-1073 K). Effect at the defaults (873 K, 1 bar): Guo L5L6 flux -2%;
+      Incoloy L5L6 1.08e-7 -> 5.7e-8, oxide-limited -> metal (pinholes), surface share 0 -> 0.29.
+      Still open: all are D2 data; K_eq/H_eq remain placeholders; Hastelloy N's metal surface is
+      still Grant Eq. 14 (316). Measured E_diss are 40-58 kJ/mol, below DFT's 133 (Luo 2022).
+      SA ranges (widened earlier the same day) cover all of these: `k_diss_ref` [1e-14, 9.5e-6]
+      at 965 K, `E_diss` [40, 150] kJ/mol.
 - [ ] **Good thick scales beat the oxide Φ by ~1000×.** Schaefer 1984 measured impeding factors
       of 500-2500 for 2-4 µm in-situ Cr₂O₃ on 1 cm Incoloy 802 (923-1173 K), rising with T.
       The current Φ_ox (Nemanič + Tanaka 2011) predicts 2-10 there, falling with T. Thin or

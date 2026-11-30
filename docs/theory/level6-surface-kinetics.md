@@ -140,26 +140,26 @@ Combining surface kinetics with the defective oxide and defective metal gives
 the most complete configuration available:
 
 ```text
-flux               8.837776e-08  mol/m²/s
-theta              0.625880
-frac_surface       3.979180e-02
-frac_oxide         8.678931e-01
-frac_metal         9.231508e-02
+flux               8.645070e-08  mol/m²/s
+theta              0.622033
+frac_surface       6.096484e-02
+frac_oxide         8.474463e-01
+frac_metal         9.158887e-02
 sum                1.000000000
 regime             oxide
 PRF                nan
-k_diss  (oxide)    4.431501e-08
+k_diss  (oxide)    1.573278e-10
 k_diss_metal       2.498430e-10
 K_eq    (oxide)    2.799050e-05
 K_eq_metal         3.349488e-03
 ```
 
-Against Level 5's `1.243205e-07`, the Level 6 wall passes **29%** less here — a
-factor of 1.41. `regime` is **`oxide`**, as it is at Level 5 on the same wall; the
-oxide surface takes only 4.0% of the rate control. Most of the gap comes from the bare
+Against Level 5's `1.243205e-07`, the Level 6 wall passes **30%** less here — a
+factor of 1.44. `regime` is **`oxide`**, as it is at Level 5 on the same wall; the
+oxide surface takes only 6.1% of the rate control. Most of the gap comes from the bare
 metal exposed at the pinholes, which carry 41% of Level 5's flux: making the metal-surface
-kinetics 1000× faster brings Level 5L6 to `1.208839e-07`, close to Level 5, while making
-the oxide surface 1000× faster changes the flux by only 0.2%. Note the two separate kinetic pairs as
+kinetics 1000× faster brings Level 5L6 to `1.189493e-07`, close to Level 5, while making
+the oxide surface 1000× faster changes the flux by only 2.2%. Note the two separate kinetic pairs as
 well — the oxide surface and the bare metal exposed at pinholes have their own
 constants, as {doc}`equilibrium-models` describes.
 

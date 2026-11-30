@@ -60,9 +60,9 @@ L_metal/L_oxide  0.001 / 1e-06 m
   Model 1 bilayer brentq      7.523759e-08  mol/m2/s
   relative difference         2.220e-16
   tier 3 Phi_transport       2.341598e-13  mol/m/s/Pa^0.5
-  Model 2 eta_surf           0.999967
-  tier 4 Phi_app             2.341521e-13
-  Phi_transport * eta_surf   2.341521e-13  (must equal Phi_app)
+  Model 2 eta_surf           0.990918
+  tier 4 Phi_app             2.320333e-13
+  Phi_transport * eta_surf   2.320333e-13  (must equal Phi_app)
   old unweighted harmonic    2.379899e-16
   understated by             984x
 
@@ -99,19 +99,19 @@ L_metal/L_oxide  0.001 / 1e-06 m
   K_ox                       1.386289e+01
   K_s_metal                  5.789261e-02
   PRF                        nan
-  P_interface                2.921469e+01
+  P_interface                2.827222e+01
   Phi_transport              2.341599e-13
-  eta_surf                   9.999404e-01
-  flux                       8.837776e-08
-  flux_defect                1.588767e-08
-  flux_intact                7.249008e-08
-  frac_metal                 9.231508e-02
-  frac_oxide                 8.678931e-01
-  frac_surface               3.979180e-02
-  k_diss                     4.431501e-08
+  eta_surf                   9.836790e-01
+  flux                       8.645070e-08
+  flux_defect                1.513947e-08
+  flux_intact                7.131123e-08
+  frac_metal                 9.158887e-02
+  frac_oxide                 8.474463e-01
+  frac_surface               6.096484e-02
+  k_diss                     1.573278e-10
   k_diss_metal               2.498430e-10
-  permeability               2.797545e-13
-  permeance                  2.794750e-10
+  permeability               2.736545e-13
+  permeance                  2.733811e-10
   regime                     oxide
   temperature                8.730000e+02
-  theta                      6.258796e-01
+  theta                      6.220326e-01

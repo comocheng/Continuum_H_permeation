@@ -182,8 +182,10 @@ SUGGESTED_RANGES_LEVEL5L6 = {
     'K_eq_ref':            [1e-6, 1e-2],
     'H_eq':                [5000, 50000],
     # Metal surface kinetics (Grant 1988)
-    'k_diss_metal_ref':    [1.346e-8, 1.346e-4],
-    'E_diss_metal':        [70000, 100000],
+    # Metal surface kinetics, 1e-2..1e2 x the Esteban 2002 default; E_diss_metal reaches
+    # Grant 1988's 82 kJ/mol.
+    'k_diss_metal_ref':    [1.6557e-10, 1.6557e-06],
+    'E_diss_metal':        [30000, 100000],
     'K_eq_metal_ref':      [1e-5, 1e-1],
     'H_eq_metal':          [5000, 40000],
 }
@@ -241,7 +243,7 @@ _SA_FAST_SURFACE  = {'P_upstream':  [1e4, 1e7],
 # L5L6 only — slow surface (low pressure + slow dissociation on oxide and metal)
 _SA_SLOW_SURFACE  = {'P_upstream':       [1e-7, 1e1],
                      'k_diss_ref':       [1e-14, 1e-10],   # the Cr2O3-like low end
-                     'k_diss_metal_ref': [1.3e-10, 1.3e-7]}
+                     'k_diss_metal_ref': [1.66e-12, 1.66e-09]}  # 1e-4..1e-1 x default
 
 REGIME_PRESETS = {
     'metal':   _sa_ranges_with(SUGGESTED_RANGES_LEVEL5L6, {}),
@@ -346,12 +348,15 @@ METALS = {
         # SURFACE KINETICS — metal surface (for pinhole paths, L1+L6)
         # ---------------------------------------------------------------
         'surface_kinetics': {
-            'T_ref':            965,        # K
-            'k_diss_metal_ref': 1.346e-06,      # mol/m²/s/Pa at T_ref
-            'E_diss_metal':     81560,      # J/mol
+            # Esteban et al. 2002 Eq. 6, the bare (non-oxidised) face of Incoloy 800, D2,
+            # 427-780 K: sigma_k1 = 4.14e-6 exp(-44.3 kJ/RT). Replaces Grant 1988 Eq. 14 (ion-beam
+            # cleaned 316), which is 11-130x faster over 673-1073 K.
+            'T_ref':            965,        # K (reference only)
+            'k_diss_metal_ref': 1.6557e-08,      # mol/m²/s/Pa at T_ref
+            'E_diss_metal':     44300,      # J/mol
             'K_eq_metal_ref':   1e-03,       # Pa⁻¹ at T_ref PLACEHOLDER
             'H_eq_metal':       15000,      # J/mol PLACEHOLDER
-            'reference':        'clean metal surface condition(metal_316_steel_Grant1988): Grant 1988: Grant DM, Cummings DL, Blackburn DA	J. Nuclear Materials 152	1988	DOI: 10.1016/0022-3115(88)90319-4	316 steel H₂ transport. ONLY source with full surface kinetics k1 (3 conditions).	Metals + Surface Kinetics',
+            'reference':        'Esteban et al. 2002, J. Nucl. Mater. 300:1, doi:10.1016/S0022-3115(01)00715-2, Eq. 6 (bare Incoloy 800)',
         },
 
         'pressure':       [],
@@ -423,17 +428,23 @@ OXIDES = {
         #   k_recomb  = k_diss / K_eq  (derived)
         # ---------------------------------------------------------------
         'surface_kinetics': {
-            # k_diss is Grant 1988 Eq. 16, 316 steel oxidised in air (973 K, 12 h), measured
-            # 502-863 K: k1 = 1.3e-4 exp(-6970/T) mol/m²/s/Pa. 9.487e-8 is its value at 965 K,
-            # so T_ref is 965 K (it was labelled 1623 K, which made k_diss 19x too slow at
-            # 873 K). Not Cr2O3 data: see CHECKLIST.
-            'T_ref':       965,         # K, Grant 1988 (as the metal surface entries)
-            'k_diss_ref':  9.487e-08,       # mol/m²/s/Pa at T_ref
-            'E_diss':      57950,       # J/mol (6970 K x R)
+            # k_diss is Esteban et al. 2002, J. Nucl. Mater. 300:1, doi:10.1016/S0022-3115(01)00715-2, Eq. 4:
+            # sigma_k1 = 2.67e-10 exp(-40.1 kJ/RT)
+            # mol/m²/s/Pa, D2 on the oxidised face of Incoloy 800 (~100 nm Mn-Cr oxide), 680-780 K,
+            # 1e4-1.5e5 Pa, flux ~ p. (The abstract swaps the oxidised/bare labels; Eqs. 4-7
+            # and the text are consistent.) Perujo 2000 (same lab and alloy) reads ~3e-12 at
+            # 525-770 K off its Fig. 4.
+            # The law is evaluated at 965 K so the SA ranges keep their reference temperature.
+            # It replaces Grant 1988 Eq. 16 (316 oxidised in air), which Grant's thesis reads
+            # as molecular flow through a 0.4 um oxide, 1e2-1e4x faster than measured Cr-oxide
+            # surfaces. See CHECKLIST.
+            'T_ref':       965,         # K (reference only; see above)
+            'k_diss_ref':  1.8024e-12,    # mol/m²/s/Pa at T_ref
+            'E_diss':      40100,       # J/mol
             # PLACEHOLDER. 3.64e-5 at 965 K keeps K_eq(T) as it was (1e-4 at 1623 K).
             'K_eq_ref':    3.64e-5,     # Pa⁻¹ at T_ref
             'H_eq':        20000,       # J/mol PLACEHOLDER
-            'reference':   'Grant DM, Cummings DL, Blackburn DA (1988) J. Nucl. Mater. 152:139-145, doi:10.1016/0022-3115(88)90319-4. Eq. 16, 316 steel oxidised on both faces.',
+            'reference':   'Esteban et al. 2002, J. Nucl. Mater. 300:1, doi:10.1016/S0022-3115(01)00715-2, Eq. 4',
         },
 
         # ---- Metadata ----

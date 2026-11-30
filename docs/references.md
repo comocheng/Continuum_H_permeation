@@ -22,7 +22,13 @@
 | Schmidt et al. (1985) | Incoloy 802 (X40 NiCrAlTi 31/19) diffusivity and solubility |
 | Nemanič et al. (2023), *IJHE* 48, 9723, doi:10.1016/j.ijhydene.2022.11.267 | Cr₂O₃ transport properties (Sieverts form) |
 | Stöver et al. (1986) | Cr₂O₃ activation energies |
-| Grant, Cummings & Blackburn (1988), *J. Nucl. Mater.* 152, 139, doi:10.1016/0022-3115(88)90319-4 | Surface dissociation rate constants, 316 steel, 502–863 K: Eq. 14 (ion-beam cleaned) for the metal surface, Eq. 16 (oxidised in air) for the oxide surface |
+| Grant, Cummings & Blackburn (1988), *J. Nucl. Mater.* 152, 139, doi:10.1016/0022-3115(88)90319-4 | Surface dissociation rate constants, 316 steel, 502–863 K: Eq. 14 (ion-beam cleaned) for the Hastelloy N metal surface. Eq. 16 (oxidised in air) was the oxide surface until 2026-11-29 |
+| Grant, Cummings & Blackburn (1987), *J. Nucl. Mater.* 149, 180, doi:10.1016/0022-3115(87)90476-4 | the 304 companion: k₁ spans 100× with surface preparation; oxidised (1 µm) k₁ = 1.43e-5 exp(−7660/T) |
+| Grant (1984), PhD thesis, The Open University, doi:10.21954/ou.ro.0000de4c | oxide thicknesses (0.4 µm on 316, 1 µm on 304, SIMS) and the reading of the oxidised k₁ as molecular flow through the oxide: k₁ = P_m,ox/L_ox, P_m,ox(316) = 5.36e-11 exp(−6967/T) mol m⁻¹ s⁻¹ Pa⁻¹ |
+| Serra & Perujo (1997), *J. Nucl. Mater.* 240, 215, doi:10.1016/S0022-3115(96)00679-4 | **oxide surface default (316L, Hastelloy N)**: D₂ on 25–30 nm Cr₂O₃ (XPS) on MANET, 574–746 K, 3 Pa–1 bar, surface-limited and thickness-independent: σk₁ = 4.9e-7 exp(−58383/RT) (Eq. 4); bare MANET 5.56e-7 exp(−19093/RT) |
+| Esteban et al. (2002), *J. Nucl. Mater.* 300, 1, doi:10.1016/S0022-3115(01)00715-2 | **oxide and metal surface defaults (Incoloy 802)**: D₂, Incoloy 800, 427–780 K. Oxidised face (~100 nm Mn–Cr oxide) σk₁ = 2.67e-10 exp(−40.1 kJ/RT) (Eq. 4); bare face 4.14e-6 exp(−44.3 kJ/RT) (Eq. 6). The abstract swaps the two labels; the body is consistent |
+| Perujo et al. (2000), *J. Nucl. Mater.* 283–287, 1292, doi:10.1016/S0022-3115(00)00180-X | Incoloy 800 oxidised by moisture: PRF ~100 (electropolished, Fe oxides) to ~1000 (chemically cleaned, Cr–Mn spinel ~100 nm), up to 1e4 at 485 °C. Printed σk₁ law contradicts its Fig. 4, which shows ~2–5e-12, flat over 525–770 K |
+| Chikada et al. (2019), *Fusion Eng. Des.* 146, 450, doi:10.1016/j.fusengdes.2018.12.089 | 100 nm Cr₂O₃ on F82H: n = 0.87–0.99 and PRF ~10 at first, n = 0.58–0.73 and PRF up to 150 after growing to 150 nm; degrades to Fe₂O₃/spinel in breeder-like gas |
 | Chen, Yu & Zheng (2010), *Sci. China Tech. Sci.* 53, 88, doi:10.1007/s11431-010-4112-3 | DFT: interstitial atomic H in Cr₂O₃; $E_D$ = 0.73 eV (70.3 kJ/mol) |
 
 ## Species of hydrogen in Cr₂O₃ (the `K_ox` calibration, {doc}`caveats`)
