@@ -178,13 +178,13 @@ data, so read them as what the model does, not as predictions.
 
 ### What the two-sided sensitivity analysis shows
 
-`sensitivity_regime_two_sided.ipynb` (Model 2, isothermal at 873 K, 34 sampled
-parameters, about 3,500 rows per regime cluster) gives the same picture in all three
+`sensitivity_regime_two_sided.ipynb` (Model 2, isothermal at 873 K, 32 sampled
+parameters, 3,150–3,500 rows per regime cluster) gives the same picture in all three
 studies:
 
 - Inside the `oxide_dn` and `surface_dn` clusters, a downstream parameter is the top
-  driver of log flux: `oxide_thickness_dn` at 3.3–3.8× the dummy-parameter noise floor,
-  and `k_diss_ref_dn` at 4.6–5.3×. Once a downstream step limits the wall, that step's
+  driver of log flux: `oxide_thickness_dn` at 3.2–4.4× the dummy-parameter noise floor,
+  and `k_diss_ref_dn` at 5.5–6.7×. Once a downstream step limits the wall, that step's
   own properties set the flux, as they would for an upstream step.
 - In the untargeted `metal` preset, downstream parameters only just clear the noise floor
   (at most 1.2×). Over the default ranges, the downstream face matters only when a
