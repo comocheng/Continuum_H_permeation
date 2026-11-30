@@ -60,9 +60,9 @@ L_metal/L_oxide  0.001 / 1e-06 m
   Model 1 bilayer brentq      7.523759e-08  mol/m2/s
   relative difference         2.220e-16
   tier 3 Phi_transport       2.341598e-13  mol/m/s/Pa^0.5
-  Model 2 eta_surf           0.999932
-  tier 4 Phi_app             2.341440e-13
-  Phi_transport * eta_surf   2.341440e-13  (must equal Phi_app)
+  Model 2 eta_surf           0.999967
+  tier 4 Phi_app             2.341521e-13
+  Phi_transport * eta_surf   2.341521e-13  (must equal Phi_app)
   old unweighted harmonic    2.379899e-16
   understated by             984x
 
@@ -94,24 +94,24 @@ L_metal/L_oxide  0.001 / 1e-06 m
   D_metal                    2.363871e-10
   D_modification             1.000011e+00
   D_ox                       1.716771e-17
-  K_eq                       2.798918e-05
+  K_eq                       2.799050e-05
   K_eq_metal                 3.349488e-03
   K_ox                       1.386289e+01
   K_s_metal                  5.789261e-02
   PRF                        nan
-  P_interface                2.915318e+01
+  P_interface                2.921469e+01
   Phi_transport              2.341599e-13
-  eta_surf                   9.988872e-01
-  flux                       8.824379e-08
-  flux_defect                1.583006e-08
-  flux_intact                7.241374e-08
-  frac_metal                 9.223392e-02
-  frac_oxide                 8.664089e-01
-  frac_surface               4.135716e-02
-  k_diss                     2.370190e-09
+  eta_surf                   9.999404e-01
+  flux                       8.837776e-08
+  flux_defect                1.588767e-08
+  flux_intact                7.249008e-08
+  frac_metal                 9.231508e-02
+  frac_oxide                 8.678931e-01
+  frac_surface               3.979180e-02
+  k_diss                     4.431501e-08
   k_diss_metal               2.498430e-10
-  permeability               2.793304e-13
-  permeance                  2.790514e-10
+  permeability               2.797545e-13
+  permeance                  2.794750e-10
   regime                     oxide
   temperature                8.730000e+02
-  theta                      6.256273e-01
+  theta                      6.258796e-01

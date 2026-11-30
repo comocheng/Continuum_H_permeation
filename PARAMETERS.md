@@ -85,11 +85,11 @@ A switch, not a physical quantity. **Fixed** (never sampled).
 
 | Parameter | Value | Units | Meaning |
 |---|---|---|---|
-| `k_diss_ref` | 9.487e-8 | mol m⁻² s⁻¹ Pa⁻¹ | dissociation rate constant at `T_ref_surface` |
+| `k_diss_ref` | 9.487e-8 | mol m⁻² s⁻¹ Pa⁻¹ | dissociation rate constant at `T_ref_surface` (Grant 1988 Eq. 16, oxidised 316) |
 | `E_diss` | 57950 | J/mol | dissociation activation energy |
-| `K_eq_ref` | 1e-4 | Pa⁻¹ | Langmuir adsorption equilibrium constant |
+| `K_eq_ref` | 3.64e-5 | Pa⁻¹ | Langmuir adsorption equilibrium constant (placeholder) |
 | `H_eq` | 20000 | J/mol | adsorption enthalpy |
-| `T_ref_surface` | 1623 | K | reference temperature — **fixed** |
+| `T_ref_surface` | 965 | K | reference temperature — **fixed** |
 
 ## I. Metal surface kinetics (Level 6) — 5
 

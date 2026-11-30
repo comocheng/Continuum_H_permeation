@@ -355,7 +355,7 @@ METALS = {
             'E_diss_metal':     81560,      # J/mol
             'K_eq_metal_ref':   1e-03,       # Pa⁻¹ at T_ref PLACEHOLDER
             'H_eq_metal':       15000,      # J/mol PLACEHOLDER
-            'reference':        'clean metal surface condition(metal_316_steel_Grant1988): Grant 1988: Grant DM, Cummings DL, Blackburn DA	J. Nuclear Materials 152	1988	DOI: 10.1016/0022-3115(88)90128-7	316 steel H₂ transport. ONLY source with full surface kinetics k1 (3 conditions).	Metals + Surface Kinetics',
+            'reference':        'clean metal surface condition(metal_316_steel_Grant1988): Grant 1988: Grant DM, Cummings DL, Blackburn DA	J. Nuclear Materials 152	1988	DOI: 10.1016/0022-3115(88)90319-4	316 steel H₂ transport. ONLY source with full surface kinetics k1 (3 conditions).	Metals + Surface Kinetics',
         },
 
         'pressure':       [],
@@ -427,12 +427,17 @@ OXIDES = {
         #   k_recomb  = k_diss / K_eq  (derived)
         # ---------------------------------------------------------------
         'surface_kinetics': {
-            'T_ref':       1623,        # K — same as transport T_ref
+            # k_diss is Grant 1988 Eq. 16, 316 steel oxidised in air (973 K, 12 h), measured
+            # 502-863 K: k1 = 1.3e-4 exp(-6970/T) mol/m²/s/Pa. 9.487e-8 is its value at 965 K,
+            # so T_ref is 965 K (it was labelled 1623 K, which made k_diss 19x too slow at
+            # 873 K). Not Cr2O3 data: see CHECKLIST.
+            'T_ref':       965,         # K, Grant 1988 (as the metal surface entries)
             'k_diss_ref':  9.487e-08,       # mol/m²/s/Pa at T_ref
-            'E_diss':      57950,       # J/mol
-            'K_eq_ref':    1e-4,       # Pa⁻¹ at T_ref PLACEHOLDER. Changed from 1e-10 to 1e-4
+            'E_diss':      57950,       # J/mol (6970 K x R)
+            # PLACEHOLDER. 3.64e-5 at 965 K keeps K_eq(T) as it was (1e-4 at 1623 K).
+            'K_eq_ref':    3.64e-5,     # Pa⁻¹ at T_ref
             'H_eq':        20000,       # J/mol PLACEHOLDER
-            'reference':   'Grant et al. 1988: Grant DM, Cummings DL, Blackburn DA	J. Nuclear Materials 152	1988	DOI: 10.1016/0022-3115(88)90128-7	316 steel H₂ transport. ONLY source with full surface kinetics k1 (3 conditions).	Oxide Surface Kinetics',
+            'reference':   'Grant DM, Cummings DL, Blackburn DA (1988) J. Nucl. Mater. 152:139-145, doi:10.1016/0022-3115(88)90319-4. Eq. 16, 316 steel oxidised on both faces.',
         },
 
         # ---- Metadata ----

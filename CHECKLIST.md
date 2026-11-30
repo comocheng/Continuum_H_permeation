@@ -91,11 +91,29 @@ overrides the geometry.
       read as the "almost undamaged" limit). It overshoots Tanaka 2011 (1273 K) 500x and gives a
       PRF of ~3 where He 2014 measured 58 (316L, 873 K). Now 160 kJ/mol, a two-point fit through
       Nemanič 2023 (673 K) and Tanaka 2011 (1273 K): `H_sol_ox` = 89566 J/mol.
-- [ ] **Oxide surface kinetics are not Cr₂O₃ data.** `k_diss_ref`/`E_diss` come from Grant 1988
-      (oxidised 316 steel) and `K_eq_ref`/`H_eq` are placeholders. DFT on Cr₂O₃(001) (Luo et al.
-      2022, doi:10.1021/acs.jpcc.2c02607) gives a 0.79 eV (76 kJ/mol) dissociation barrier and a
-      −0.49 eV/H₂ hydroxyl state, which could bound E_diss and H_eq. Matters because the measured
-      exponents (n ≈ 1 at 673-823 K) say the surface step limits the flux near 873 K.
+- [x] **Oxide surface T_ref (2026-11-29).** `k_diss_ref` = 9.487e-8 is Grant 1988 Eq. 16 at 965 K,
+      but was labelled T_ref = 1623 K, so k_diss at 873 K was 19× too slow (2.4e-9, not 4.4e-8).
+      T_ref is now 965 K; `K_eq_ref` rescaled to 3.64e-5 so K_eq(T) is unchanged. The default
+      L5L6 flux moves 0.15% (the surface step is not limiting there). Grant DOI corrected to
+      10.1016/0022-3115(88)90319-4.
+- [ ] **Oxide surface kinetics are not Cr₂O₃ data.** `k_diss_ref`/`E_diss` are Grant 1988 Eq. 16
+      (316 steel oxidised in air; measured 502-863 K) and `K_eq_ref`/`H_eq` are placeholders.
+      The Cr₂O₃ experiments that show n ≈ 1 imply an effective k = J/p far below Grant:
+      ~2e-14 at 673 K (Nemanič 2023, 1 bar), ~1e-11 to 3e-11 at 823-923 K (T. Tanaka 2017,
+      0.1-4 kPa D₂), against Grant's 4e-9 to 7e-8. Grant-sized k never limits the flux, so
+      Model 2 cannot reproduce the measured n ≈ 1. DFT (Luo 2022, pristine Cr₂O₃(001)): the
+      dissociated pair is endothermic (+0.42 eV/H₂) and the step to the stable 2 OH state
+      (−0.49 eV/H₂) has its transition state at 1.38 eV (133 kJ/mol), close to the apparent
+      Q of 130-180 kJ/mol that Buchkremer 1984 reports for "good", surface-controlled scales.
+      Candidate fix: an oxide k_diss ~1e-14 to 1e-11 with E_diss ~130 kJ/mol; at least widen
+      the SA range for `k_diss_ref` down to ~1e-15.
+- [ ] **Good thick scales beat the oxide Φ by ~1000×.** Schaefer 1984 measured impeding factors
+      of 500-2500 for 2-4 µm in-situ Cr₂O₃ on 1 cm Incoloy 802 (923-1173 K), rising with T.
+      The current Φ_ox (Nemanič + Tanaka 2011) predicts 2-10 there, falling with T. Thin or
+      early scales (Nemanič 48 nm, Kurokawa ~100 nm, Tanaka 2011) agree with the Φ fit;
+      dense scales grown at high T do not. Buchkremer reads those as surface-controlled. So
+      the oxide "quality" sets the answer to ~3 decades. This matters for the Incoloy study
+      and for what MHI's real scales look like.
 - [ ] **Oxide data window.** `temperature_range` stays [473, 773] (the Nemanič/Stöver window), so
       873 K still warns, although the Q_p fit spans 673-1273 K. Decide whether to widen it.
 

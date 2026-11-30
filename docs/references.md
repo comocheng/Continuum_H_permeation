@@ -22,7 +22,7 @@
 | Schmidt et al. (1985) | Incoloy 802 (X40 NiCrAlTi 31/19) diffusivity and solubility |
 | Nemanič et al. (2023), *IJHE* 48, 9723, doi:10.1016/j.ijhydene.2022.11.267 | Cr₂O₃ transport properties (Sieverts form) |
 | Stöver et al. (1986) | Cr₂O₃ activation energies |
-| Grant et al. (1988) | Surface dissociation rate constants |
+| Grant, Cummings & Blackburn (1988), *J. Nucl. Mater.* 152, 139, doi:10.1016/0022-3115(88)90319-4 | Surface dissociation rate constants, 316 steel, 502–863 K: Eq. 14 (ion-beam cleaned) for the metal surface, Eq. 16 (oxidised in air) for the oxide surface |
 | Chen, Yu & Zheng (2010), *Sci. China Tech. Sci.* 53, 88, doi:10.1007/s11431-010-4112-3 | DFT: interstitial atomic H in Cr₂O₃; $E_D$ = 0.73 eV (70.3 kJ/mol) |
 
 ## Species of hydrogen in Cr₂O₃ (the `K_ox` calibration, {doc}`caveats`)
@@ -43,9 +43,11 @@
 | Tanaka et al. (2011) | dense Cr₂O₃ scale, 1273 K: 2.1–3.5e-13 mol H₂ m⁻¹ s⁻¹ Pa⁻⁰·⁵; with Nemanič gives $Q_p$ ≈ 160 kJ/mol |
 | He et al. (2014), *Fusion Eng. Des.* 89, 35, doi:10.1016/j.fusengdes.2013.11.005 | 366 nm MOCVD Cr₂O₃ on 316L: PRF 117/58/42/24 at 823–973 K; n ≈ 1 → 0.6–0.8 — the 873 K check |
 | Stöver et al. (1986) | oxidised Cr, 973–1173 K: apparent $Q_p$ 100–234 kJ/mol depending on oxide damage |
-| Kurokawa et al. (2004), *J. Electrochem. Soc.* 151, A1264, doi:10.1149/1.1767349 | growing Cr₂O₃/spinel scale on Fe-16Cr at 1073 K: ~1e-13 mol m⁻¹ s⁻¹ Pa⁻⁰·⁵ (abstract), 3–7× above the 160 kJ/mol fit |
-| Buchkremer et al. (1984), *Nucl. Technol.* 66, 550, doi:10.13182/NT84-A33477 | steam-oxidised Incoloy 800: $Q_p$ ≈ 150 kJ/mol, n = 1 (abstract) |
-| Luo, Liu & Li (2022), *J. Phys. Chem. C* 126, 9059, doi:10.1021/acs.jpcc.2c02607 | DFT, Cr₂O₃(001): H₂ dissociation barrier 0.79 eV; 2 OH state −0.49 eV/H₂ — scale for Model 2's oxide surface kinetics |
+| Kurokawa et al. (2004), *J. Electrochem. Soc.* 151, A1264, doi:10.1149/1.1767349 | ~100 nm Cr₂O₃/MnCr₂O₄ scale growing on 20 µm Fe-16Cr at 1073 K: 1.3e-13 mol **H** m⁻¹ s⁻¹ Pa⁻⁰·⁵ (their Eq. 12 has J_H₂ = KΔ√p/2l), i.e. 6.5e-14 per mol H₂, 4.5× above the 160 kJ/mol fit. Read off curves a decade apart (K_scale/K_Fe = 1e-4), so good to ~3× |
+| Buchkremer et al. (1984), *Nucl. Technol.* 66, 550, doi:10.13182/NT84-A33477 | in-situ scales on IN-519, Incoloy 800/802, 923–1223 K: "good" scales (impeding factor > a few hundred) have apparent Q 130–180 kJ/mol and n ≈ 1; "less good" ones (< 100) keep the bare-metal Q and n = 0.6–0.7. No clear thickness effect, and a Pd film on the oxide destroys the barrier: they read the barrier as dissociation on the oxide surface, not diffusion |
+| Schaefer, Stöver & Hecker (1984), *Nucl. Technol.* 66, 537, doi:10.13182/NT84-A33476 | 12 alloys, in-situ scales in reformer gas, 923–1173 K, 1 cm wall basis. Incoloy 802 impeding factors 500 / 1600 / 2500 at 650 / 800 / 900 °C (H₂-annealed first), with 2–4 µm of dense Cr₂O₃ next to the metal. n = 0.5 below ~5 bar, n = 1 above (800–900 °C) |
+| T. Tanaka et al. (2017), *Fusion Eng. Des.* 124, 1046, doi:10.1016/j.fusengdes.2017.04.021 | Cr₂O₃ from oxidised Cr plating on 316 and Inconel 600, D₂, 25–4000 Pa: n ≈ 1 ("surface limited"); PRF 60–85 at 823 K, 125–200 at 923 K (316); 10–110 on Inconel 600 |
+| Luo, Liu & Li (2022), *J. Phys. Chem. C* 126, 9059, doi:10.1021/acs.jpcc.2c02607 | DFT, pristine Cr₂O₃(001), heterolytic path (Fig. 7): TS1 0.79 eV → H⁺+H⁻ pair at +0.42 eV/H₂ (endothermic) → H⁻ hop to O, TS2 at 1.38 eV → 2 OH at −0.49 eV/H₂. Back-recombination from the pair costs only 0.37 eV, so the effective barrier to the stable state is ~1.38 eV (133 kJ/mol), not 0.79 eV |
 | Zhu et al. (2021) | Grain size from EBSD |
 
 ## Sensitivity analysis methodology
