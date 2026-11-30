@@ -105,8 +105,9 @@ overrides the geometry.
       dissociated pair is endothermic (+0.42 eV/H₂) and the step to the stable 2 OH state
       (−0.49 eV/H₂) has its transition state at 1.38 eV (133 kJ/mol), close to the apparent
       Q of 130-180 kJ/mol that Buchkremer 1984 reports for "good", surface-controlled scales.
-      Candidate fix: an oxide k_diss ~1e-14 to 1e-11 with E_diss ~130 kJ/mol; at least widen
-      the SA range for `k_diss_ref` down to ~1e-15.
+      Candidate fix: an oxide k_diss ~1e-14 to 1e-11 with E_diss ~130 kJ/mol. SA ranges
+      widened 2026-11-29: `k_diss_ref` [1e-14, 9.5e-6] at 965 K, `E_diss` [40, 150] kJ/mol,
+      slow-surface preset [1e-14, 1e-10]; the default is unchanged.
 - [ ] **Good thick scales beat the oxide Φ by ~1000×.** Schaefer 1984 measured impeding factors
       of 500-2500 for 2-4 µm in-situ Cr₂O₃ on 1 cm Incoloy 802 (923-1173 K), rising with T.
       The current Φ_ox (Nemanič + Tanaka 2011) predicts 2-10 there, falling with T. Thin or
@@ -114,6 +115,7 @@ overrides the geometry.
       dense scales grown at high T do not. Buchkremer reads those as surface-controlled. So
       the oxide "quality" sets the answer to ~3 decades. This matters for the Incoloy study
       and for what MHI's real scales look like.
+      SA range for `D_ox_ref` widened 2026-11-29 to [9.6e-23, 9.6e-17] (1e-4..1e2 x default).
 - [ ] **Oxide data window.** `temperature_range` stays [473, 773] (the Nemanič/Stöver window), so
       873 K still warns, although the Q_p fit spans 673-1273 K. Decide whether to widen it.
 

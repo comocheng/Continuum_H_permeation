@@ -128,7 +128,10 @@ SUGGESTED_RANGES_LEVEL5 = {
   
 
     # Oxide transport (Cr2O3_sample4)
-    'D_ox_ref':     [9.600e-21, 9.600e-17],
+    # 1e-4..1e2 x default. The floor reaches the dense 2-4 um scales grown in situ at
+    # 923-1173 K (Schaefer 1984: ~1000x less permeable than the thin-film data the
+    # default rests on); see CHECKLIST.
+    'D_ox_ref':     [9.600e-23, 9.600e-17],
     'E_D_ox':       [69000, 71000],
     # Model 1 oxide solubility is the equivalent Henry constant: the Sieverts range
     # divided by sqrt(P_cal), for a calibration pressure anywhere in 1e3-1e5 Pa.
@@ -167,9 +170,14 @@ SUGGESTED_RANGES_LEVEL5L6 = {
        if k not in ('K_ox_henry_ref', 'H_sol_ox_henry')},
     'K_ox_ref':            [0.08, 0.4],
     'H_sol_ox':            [20000, 170000],
-    # Oxide surface kinetics (Cr2O3)
-    'k_diss_ref':          [9.487e-10, 9.487e-6],
-    'E_diss':              [40000, 70000],
+    # Oxide surface kinetics (Cr2O3). The default is Grant 1988 (oxidised 316) at 965 K.
+    # Cr2O3 films whose flux goes as p imply a far slower surface: J/p ~ 2e-14 at 673 K
+    # (Nemanic 2023), ~1e-11 to 3e-11 at 823-923 K (T. Tanaka 2017), so the floor is
+    # 1e-14 at 965 K. E_diss reaches 150 kJ/mol: DFT puts the step to the stable 2 OH
+    # state at 133 kJ/mol (Luo 2022), and good scales show apparent Q of 130-180
+    # kJ/mol (Buchkremer 1984).
+    'k_diss_ref':          [1e-14, 9.487e-6],
+    'E_diss':              [40000, 150000],
     'K_eq_ref':            [1e-6, 1e-2],
     'H_eq':                [5000, 50000],
     # Metal surface kinetics (Grant 1988)
@@ -178,8 +186,9 @@ SUGGESTED_RANGES_LEVEL5L6 = {
     'K_eq_metal_ref':      [1e-5, 1e-1],
     'H_eq_metal':          [5000, 40000],
 }
-# The floor is the sensitivity range's floor times 1e-5.
-CONDITIONS['k_diss_sweep_range'] = (SUGGESTED_RANGES_LEVEL5L6['k_diss_ref'][0] * 1e-5,
+# The sweep spans the sensitivity range. Its floor (1e-14) is already surface-limited, so
+# it needs no extension (the old floor, 9.5e-10, was extended x1e-5 to reach that).
+CONDITIONS['k_diss_sweep_range'] = (SUGGESTED_RANGES_LEVEL5L6['k_diss_ref'][0],
                                     SUGGESTED_RANGES_LEVEL5L6['k_diss_ref'][1])
 
 
@@ -229,7 +238,7 @@ _SA_FAST_SURFACE  = {'P_upstream':  [1e4, 1e7],
 
 # L5L6 only — slow surface (low pressure + slow dissociation on oxide and metal)
 _SA_SLOW_SURFACE  = {'P_upstream':       [1e-7, 1e1],
-                     'k_diss_ref':       [9.5e-12, 9.5e-9],
+                     'k_diss_ref':       [1e-14, 1e-10],   # the Cr2O3-like low end
                      'k_diss_metal_ref': [1.3e-10, 1.3e-7]}
 
 REGIME_PRESETS = {
